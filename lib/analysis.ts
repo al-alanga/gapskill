@@ -56,7 +56,7 @@ function makeRequirements(jobText:string):ExtractedRequirement[] {
  return [...found.values()];
 }
 function candidateEvidence(cvText:string):CandidateSkill[] {
- const lines=cvText.split("\n").map(s=>s.trim()).filter(Boolean);
+ const lines=splitEvidenceUnits(cvText);
  return findSkillsInText(cvText).map(skill=>{
   const evidenceText=lines.find(line=>findSkillsInText(line).some(s=>s.id===skill.id))??skill.name;
   const demonstrated=/responsável por|responsavel por|executei|implementei|preparei|elaborei|geria|gerenciei|experiência em|experiencia em|worked with|managed|implemented|prepared/i.test(evidenceText);
