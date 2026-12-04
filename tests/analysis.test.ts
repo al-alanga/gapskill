@@ -75,3 +75,14 @@ test("analysis does not report skills that are absent from the job text as job r
   assert.equal(report.requirements.some((requirement) => requirement.skillId === "excel"), false);
   assert.equal(report.requirements.some((requirement) => requirement.skillId === "sql"), false);
 });
+
+test("analysis preserves advanced level evidence when repeated skill requirements have equal weight", () => {
+  const report = analyzeTexts(
+    "Engenheiro de dados\\nExcel avançado é obrigatório.\\nExcel básico é obrigatório.",
+    "Utilizei Excel em relatórios.",
+  );
+  const excel = report.requirements.find((requirement) => requirement.skillId === "excel");
+  assert.ok(excel);
+  assert.equal(excel.mandatory, true);
+  assert.equal(excel.requiredLevel, 4);
+});
