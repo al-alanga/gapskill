@@ -75,13 +75,28 @@ export function normalizeText(value: string): string {
     .trim();
 }
 
-/** Finds taxonomy entries mentioned in text. This is a baseline matcher, not an AI extractor. */
+/** Finds whole skill terms in text. This is a baseline matcher, not an AI extractor. */
+export function findSkillsInText(text: string): Skill[] {
+  const normalized = normalizeText(text);
+  return SKILLS.filter((skill) =>
+    [skill.name, ...skill.synonyms].some((term) => {
+      const normalizedTerm = normalizeText(term);
+      if (normalizedTerm.length < 2) return false;
+
+      // Avoid substring false positives such as "excel" inside "excelência".
+      // Normalization retains technical punctuation (e.g. C++, .NET), so the
+      // boundary is alphanumeric rather than a literal space.
+      const escapedTerm = normalizedTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\/** Finds taxonomy entries mentioned in text. This is a baseline matcher, not an AI extractor. */
 export function findSkillsInText(text: string): Skill[] {
   const normalized = normalizeText(text);
   return SKILLS.filter((skill) =>
     [skill.name, ...skill.synonyms].some((term) => {
       const normalizedTerm = normalizeText(term);
       return normalizedTerm.length > 1 && normalized.includes(normalizedTerm);
+    }),
+  );
+}");
+      return new RegExp(`(^|[^a-z0-9])${escapedTerm}(?![a-z0-9])`).test(normalized);
     }),
   );
 }
@@ -101,29 +116,32 @@ export function compareSkills(
   const results = requirements.map((requirement): GapResult => {
     const candidate = byId.get(requirement.skillId);
     const skillName = catalog.get(requirement.skillId)?.name ?? requirement.skillId;
-    const weight = Math.max(0, requirement.weight);
+    const weight = Number.isFinite(requirement.weight) ? Math.max(0, requirement.weight) : 0;
+    const requiredLevel = Number.isFinite(requirement.requiredLevel)
+      ? Math.max(1, Math.min(5, requirement.requiredLevel))
+      : 1;
     totalWeight += weight;
 
     if (!candidate || candidate.evidence === "not_found") {
       if (requirement.mandatory) mandatoryGaps += 1;
       return {
         skillId: requirement.skillId, skillName, status: "not_evidenced",
-        requiredLevel: requirement.requiredLevel, candidateLevel: null,
+        requiredLevel, candidateLevel: null,
         weight, mandatory: requirement.mandatory,
         explanation: "Não foi encontrada evidência suficiente no CV; isto não prova que a pessoa não possui a competência.",
       };
     }
 
     const evidenceFactor = candidate.evidence === "certified" ? 1 : candidate.evidence === "demonstrated" ? 0.95 : 0.75;
-    const level = Math.max(0, Math.min(5, candidate.level ?? 1));
-    const ratio = Math.min(1, level / Math.max(1, requirement.requiredLevel));
+    const level = Number.isFinite(candidate.level) ? Math.max(0, Math.min(5, candidate.level as number)) : 1;
+    const ratio = Math.min(1, level / requiredLevel);
     weightedEarned += weight * ratio * evidenceFactor;
     const status = ratio >= 1 ? "matched" : "partial";
     if (requirement.mandatory && status !== "matched") mandatoryGaps += 1;
 
     return {
       skillId: requirement.skillId, skillName, status,
-      requiredLevel: requirement.requiredLevel, candidateLevel: level,
+      requiredLevel, candidateLevel: level,
       weight, mandatory: requirement.mandatory,
       explanation: status === "matched"
         ? "A evidência disponível corresponde ao nível exigido, sujeito à validação da qualidade da evidência."
