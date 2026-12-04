@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import type { AnalysisReport } from "@/lib/analysis";
+import { LOCAL_REPORT_STORAGE_KEY, PRIVACY_NOTICE_VERSION } from "@/lib/privacy";
 import {
   ArrowDown, ArrowRight, BrainCircuit, BriefcaseBusiness, CheckCircle2,
   FileText, GraduationCap, Link2, LockKeyhole, ShieldCheck, Target,
@@ -55,7 +56,7 @@ export default function HomePage() {
     }
 
     try {
-      sessionStorage.removeItem("gapskill:last-report");
+      sessionStorage.removeItem(LOCAL_REPORT_STORAGE_KEY);
     } catch {
       // Storage may be unavailable in restricted browser contexts.
     }
@@ -64,7 +65,7 @@ export default function HomePage() {
     formData.set("jobUrl", jobUrl);
     formData.set("jobText", jobText);
     formData.set("cv", cv);
-    formData.set("consent", "privacy-2026-12-04-v1");
+    formData.set("consent", PRIVACY_NOTICE_VERSION);
 
     try {
       const response = await fetch("/api/analyze", { method: "POST", body: formData });
@@ -89,7 +90,7 @@ export default function HomePage() {
           mandatoryGaps: report.mandatoryGaps,
           disclaimer: report.disclaimer,
         };
-        sessionStorage.setItem("gapskill:last-report", JSON.stringify(displayReport));
+        sessionStorage.setItem(LOCAL_REPORT_STORAGE_KEY, JSON.stringify(displayReport));
         window.location.assign("/resultado");
         return;
       }
