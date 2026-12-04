@@ -43,7 +43,7 @@ export default function HomePage() {
       return;
     }
     const allowedTypes = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
-    const hasAllowedExtension = /\\.(pdf|docx)$/i.test(cv.name);
+    const hasAllowedExtension = /\.(pdf|docx)$/i.test(cv.name);
     if (!hasAllowedExtension || (cv.type && !allowedTypes.includes(cv.type))) {
       setState({ kind: "error", message: "Formato não suportado. Utilize um ficheiro PDF ou DOCX." });
       return;
