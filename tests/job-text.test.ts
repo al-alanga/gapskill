@@ -59,3 +59,25 @@ test("validateJobUrl rejects local and unique-local IPv6 destinations", () => {
     assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
   }
 });
+
+
+test("validateJobUrl rejects IPv4-mapped IPv6 addresses in dotted and hexadecimal forms", () => {
+  for (const address of [
+    "http://[::ffff:127.0.0.1]/",
+    "http://[::ffff:7f00:1]/",
+    "http://[::ffff:0a00:1]/",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
+
+test("validateJobUrl rejects additional reserved IPv4 ranges", () => {
+  for (const address of [
+    "http://192.0.2.1/",
+    "http://198.51.100.4/",
+    "http://192.88.99.1/",
+    "http://240.0.0.1/",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
