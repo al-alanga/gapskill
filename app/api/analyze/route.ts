@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const jobUrlRaw = String(formData.get("jobUrl") ?? "").trim();
     const manualJobText = String(formData.get("jobText") ?? "").trim();
-    const consent = String(formData.get("consent") ?? "") === "true";
+    const consent = String(formData.get("consent") ?? "") === "privacy-2026-12-04-v1";
     const cv = formData.get("cv");
 
     if (!consent) return privateJson({ error: "É necessário autorizar o tratamento dos dados para esta análise." }, { status: 400 });
