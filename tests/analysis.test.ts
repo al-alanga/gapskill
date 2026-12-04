@@ -58,7 +58,7 @@ test("analysis removes NUL characters before producing summaries and evidence", 
 
 test("analysis deduplicates repeated skill mentions while preserving the strongest requirement", () => {
   const report = analyzeTexts(
-    "Analista financeiro\\nExcel é desejável.\\nExcel é obrigatório para a função.",
+    "Analista financeiro\nExcel é desejável.\nExcel é obrigatório para a função.",
     "Preparei relatórios com Excel.",
   );
   const excel = report.requirements.filter((requirement) => requirement.skillId === "excel");
@@ -69,7 +69,7 @@ test("analysis deduplicates repeated skill mentions while preserving the stronge
 
 test("analysis does not report skills that are absent from the job text as job requirements", () => {
   const report = analyzeTexts(
-    "Assistente administrativo\\nOrganização de documentos e atendimento ao cliente.",
+    "Assistente administrativo\nOrganização de documentos e atendimento ao cliente.",
     "Preparei relatórios financeiros com Excel e SQL.",
   );
   assert.equal(report.requirements.some((requirement) => requirement.skillId === "excel"), false);
