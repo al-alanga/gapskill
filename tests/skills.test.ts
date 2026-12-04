@@ -127,7 +127,7 @@ test("analysis does not treat explicitly negated requirements as mandatory", () 
     "Preparei relatórios em Excel.",
   );
   const excel = report.requirements.find((item) => item.skillId === "excel");
-  const powerBi = report.requirements.find((item) => item.skillId === "power_bi");
+  const powerBi = report.requirements.find((item) => /power\s*bi/i.test(item.evidenceText));
   const reconciliation = report.requirements.find((item) => item.skillId === "reconciliation");
   assert.equal(excel?.mandatory, false);
   assert.equal(powerBi?.mandatory, false);
