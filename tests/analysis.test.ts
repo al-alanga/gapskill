@@ -49,9 +49,9 @@ test("analysis handles empty and malformed runtime input without throwing", () =
 
 test("analysis removes NUL characters before producing summaries and evidence", () => {
   const report = analyzeTexts(
-    "Analista financeiro\\0\\nExperiência obrigatória em Excel.",
+    "Analista financeiro\0\nExperiência obrigatória em Excel.",
     "Preparei relatórios com Excel.",
   );
-  assert.equal(report.jobSummary.includes("\\0"), false);
-  assert.ok(report.requirements.every((requirement) => !requirement.evidenceText.includes("\\0")));
+  assert.equal(report.jobSummary.includes("\0"), false);
+  assert.ok(report.requirements.every((requirement) => !requirement.evidenceText.includes("\0")));
 });
