@@ -20,14 +20,23 @@ function levelFromEvidence(text:string):number {
 function splitEvidenceUnits(text:string):string[] {
  return text.split(/[\n.!;•]+/).map(s=>s.trim()).filter(s=>s.length>2);
 }
+function normalizeForRules(text:string):string {
+ return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function isNegatedRequirement(text:string, index:number):boolean {
+ const prefix=normalizeForRules(text).slice(Math.max(0,index-40),index);
+ return /(?:nao\s+(?:e\s+)?|nao\s+constitui\s+|nao\s+sera\s+|not\s+|isnt\s+|is\s+not\s+|is\s+optional\s+|optional\s+)$/i.test(prefix);
+}
 function isMandatoryRequirement(text:string):boolean {
- const normalized=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const normalized=normalizeForRules(text);
  return REQUIRED.some(term=>{
-  const needle=term.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const index=normalized.indexOf(needle);
-  if(index<0) return false;
-  const prefix=normalized.slice(Math.max(0,index-24),index);
-  return !/(nao\\s+(e\\s+)?|nao\\s+constitui\\s+|nao\\s+sera\\s+)$/i.test(prefix);
+  const needle=normalizeForRules(term);
+  let index=normalized.indexOf(needle);
+  while(index>=0) {
+   if(!isNegatedRequirement(normalized,index)) return true;
+   index=normalized.indexOf(needle,index+needle.length);
+  }
+  return false;
  });
 }
 function makeRequirements(jobText:string):ExtractedRequirement[] {
