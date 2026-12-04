@@ -21,8 +21,11 @@ function isBlockedIPv6(host: string): boolean {
   const normalized = host.toLowerCase();
   if (normalized === "::" || normalized === "::1") return true;
   if (/^(fc|fd)/.test(normalized) || /^fe[89ab]/.test(normalized) || normalized.startsWith("ff")) return true;
-  const mapped = normalized.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
-  return mapped ? isBlockedIPv4(mapped[1]) : false;
+  // Treat every IPv4-mapped IPv6 address as blocked here. The dotted form
+  // can be checked directly; hexadecimal forms are intentionally rejected too,
+  // so ::ffff:7f00:1 cannot bypass the loopback restriction.
+  if (normalized.startsWith("::ffff:")) return true;
+  return false;
 }
 
 export function validateJobUrl(raw: string): URL {
