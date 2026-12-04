@@ -57,3 +57,44 @@ test("compareSkills sanitizes invalid numeric inputs instead of returning NaN", 
   assert.equal(result.results[0].candidateLevel, 1);
   assert.equal(Number.isNaN(result.score), false);
 });
+
+
+import { analyzeTexts } from "../lib/analysis.ts";
+
+test("analysis reports missing CV evidence without claiming the person lacks the skill", () => {
+  const report = analyzeTexts(
+    "Requisito obrigatório: processamento salarial e Excel avançado.",
+    "Experiência profissional em atendimento ao cliente.",
+  );
+  assert.equal(report.requirements.length, 2);
+  assert.equal(report.mandatoryGaps, 1);
+  assert.ok(report.notEvidencedSkills.includes("Microsoft Excel"));
+  assert.match(report.disclaimer, /não mencionada no CV pode existir/i);
+});
+
+test("analysis deduplicates repeated skill mentions and preserves the strongest requirement", () => {
+  const report = analyzeTexts(
+    "Excel é desejável. Experiência em Excel avançado é obrigatório.",
+    "Preparei relatórios em Excel avançado.",
+  );
+  assert.equal(report.requirements.filter((item) => item.skillId === "excel").length, 1);
+  assert.equal(report.requirements.find((item) => item.skillId === "excel")?.mandatory, true);
+  assert.equal(report.gaps.filter((item) => item.skillId === "excel").length, 1);
+});
+
+test("analysis does not create a compatibility score when no known skills are found", () => {
+  const report = analyzeTexts(
+    "Procuramos pessoa dinâmica com vontade de aprender e disponibilidade imediata.",
+    "Perfil motivado, responsável e disponível.",
+  );
+  assert.equal(report.compatibilityScore, null);
+  assert.equal(report.requirements.length, 0);
+  assert.equal(report.gaps.length, 0);
+});
+
+test("analysis keeps summaries bounded and reports low confidence for sparse inputs", () => {
+  const report = analyzeTexts("Excel", "Excel");
+  assert.equal(report.analysisConfidence, "low");
+  assert.ok(report.jobSummary.length <= 700);
+  assert.ok(report.cvSummary.length <= 500);
+});
