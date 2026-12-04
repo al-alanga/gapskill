@@ -38,3 +38,27 @@ test("rejects empty and oversized documents before parsing", () => {
   assert.throws(() => validateDocumentFile("cv.pdf", PDF, new Uint8Array()), /vazio ou excede/i);
   assert.throws(() => validateDocumentFile("cv.pdf", PDF, new Uint8Array(MAX_DOCUMENT_BYTES + 1)), /vazio ou excede/i);
 });
+
+test("accepts a PDF signature after a small legal preamble but rejects signatures too far into the file", () => {
+  const nearHeader = new Uint8Array(1024);
+  nearHeader.set(new TextEncoder().encode("%PDF-1.7"), 100);
+  assert.equal(validateDocumentFile("cv.pdf", PDF, nearHeader), "pdf");
+
+  const lateHeader = new Uint8Array(1032);
+  lateHeader.set(new TextEncoder().encode("%PDF-1.7"), 1024);
+  assert.throws(
+    () => validateDocumentFile("cv.pdf", PDF, lateHeader),
+    /não corresponde a um PDF válido/i,
+  );
+});
+
+test("accepts case-insensitive document extensions and rejects invalid ZIP local-header signatures", () => {
+  assert.equal(
+    validateDocumentFile("CV.PDF", PDF, new TextEncoder().encode("%PDF-1.7")),
+    "pdf",
+  );
+  assert.throws(
+    () => validateDocumentFile("cv.docx", DOCX, new Uint8Array([0x50, 0x4b, 0x01, 0x02])),
+    /não corresponde a um DOCX válido/i,
+  );
+});
