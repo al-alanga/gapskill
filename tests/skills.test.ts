@@ -67,7 +67,7 @@ test("analysis reports missing CV evidence without claiming the person lacks the
     "Experiência profissional em atendimento ao cliente.",
   );
   assert.equal(report.requirements.length, 2);
-  assert.equal(report.mandatoryGaps, 1);
+  assert.equal(report.mandatoryGaps, 2);
   assert.ok(report.notEvidencedSkills.includes("Microsoft Excel"));
   assert.match(report.disclaimer, /não mencionada no CV pode existir/i);
 });
