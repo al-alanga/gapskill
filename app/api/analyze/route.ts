@@ -66,8 +66,16 @@ export async function POST(request: Request) {
     }, { status: 200 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const clientError = /URL válido|HTTP\\/HTTPS|endereço não pode|portas Web|descrição da vaga|Formato não suportado|conteúdo do ficheiro|documento está vazio|Não foi possível extrair texto|texto acima do limite|limite de 30\\.000 caracteres/i.test(message);
-    const tooLarge = /excede o limite|acima do limite|limite de 30\\.000 caracteres/i.test(message);
+    const clientErrorPatterns = [
+      "URL válido", "HTTP/HTTPS", "endereço não pode", "portas Web",
+      "descrição da vaga", "Formato não suportado", "conteúdo do ficheiro",
+      "documento está vazio", "Não foi possível extrair texto",
+      "texto acima do limite", "limite de 30.000 caracteres",
+    ];
+    const tooLarge = [
+      "excede o limite", "acima do limite", "limite de 30.000 caracteres",
+    ].some((pattern) => message.includes(pattern));
+    const clientError = clientErrorPatterns.some((pattern) => message.includes(pattern));
     const status = tooLarge ? 413 : clientError ? 400 : 500;
     const safeMessage = clientError
       ? message
