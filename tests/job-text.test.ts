@@ -121,3 +121,14 @@ test("validateJobUrl rejects URL credentials and non-standard ports", () => {
   assert.throws(() => validateJobUrl("https://user:pass@example.com/job"), /credenciais/i);
   assert.throws(() => validateJobUrl("https://example.com:8443/job"), /portas Web padrão/i);
 });
+
+test("validateJobUrl rejects all IP-literal hosts until the isolated fetcher validates DNS and routing", () => {
+  for (const address of [
+    "http://8.8.8.8/",
+    "https://1.1.1.1/dns-query",
+    "http://[2606:4700:4700::1111]/",
+    "http://[2001:4860:4860::8888]/",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
