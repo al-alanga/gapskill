@@ -36,10 +36,13 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const jobUrlRaw = String(formData.get("jobUrl") ?? "").trim();
     const manualJobText = String(formData.get("jobText") ?? "").trim();
-    const consent = String(formData.get("consent") ?? "") === "privacy-2026-12-04-v1";
+    const consentVersion = String(formData.get("consent") ?? "");
+    const consent = consentVersion === "privacy-2026-12-04-v1";
     const cv = formData.get("cv");
 
     if (!consent) return privateJson({ error: "É necessário autorizar o tratamento dos dados para esta análise." }, { status: 400 });
+    // Consent is version-checked for this request, but intentionally not described as audited:
+    // persistent consent logging requires identity, retention policy, and protected storage.
     if (!manualJobText && !jobUrlRaw) return privateJson({ error: "Indique o URL ou cole a descrição da oportunidade." }, { status: 400 });
     if (!(cv instanceof File) || cv.size === 0) return privateJson({ error: "Carregue o seu CV em PDF ou DOCX." }, { status: 400 });
     if (cv.size > MAX_DOCUMENT_BYTES) return privateJson({ error: "O CV excede o limite de 8 MB." }, { status: 413 });
