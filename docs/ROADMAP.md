@@ -87,3 +87,13 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **GS-M1:** progresso estimado actualizado para 55% (hardening e privacidade parcial; identidade, persistência, auditoria e direitos do titular continuam bloqueadores do fecho).
 - **Validação:** commit `ac4f039d146443db4f6fa44864586f4ffb3b7cbe`; CI deste commit pendente de execução/conclusão no momento deste registo. O CI verde anterior em `a7c01b6` valida os gates de testes, TypeScript, lint e build para o código anterior, não para esta alteração.
 - **Deployment:** continua bloqueado; nenhuma publicação foi iniciada ou autorizada por esta intervenção.
+
+
+### Registo de intervenção — 2026-12-04 (entrada multipart resiliente)
+
+- **Alteração agrupada:** a rota `POST /api/analyze` passa a validar explicitamente o tipo de conteúdo multipart e a normalizar falhas de parsing para resposta HTTP 400, sem expor detalhes internos do parser. O limite de bytes continua a ser aplicado antes do parsing.
+- **Testes adicionados:** tipo de conteúdo incompatível, formulário multipart válido e corpo multipart malformado. Ficheiro: `tests/multipart.test.ts`.
+- **Commits:** `09a416fd6d23665de9975447cfff205024b0d0f0` (parser seguro), `d79a35a1baaedbeb981ca81f0ce6f2eef8639487` (integração na API), `8fab0f01c29c04b34dcc31495a5049875d4dfb66` (testes).
+- **GS-M1:** estimativa de progresso 58%; é hardening da entrada da API, não implementação de identidade. Autenticação, RBAC, persistência auditável, armazenamento privado e direitos do titular continuam em falta.
+- **Validação CI:** no momento do registo, os workflows dos três commits estavam em curso; não declarar lint, TypeScript, testes e build aprovados para este conjunto até à conclusão do CI.
+- **Deployment:** bloqueado/não iniciado. Não foi feito deployment nem alteração à base de dados.
