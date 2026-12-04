@@ -22,7 +22,7 @@ test("readBoundedRequest rejects an oversized body even without Content-Length",
       },
     }),
     duplex: "half",
-  });
+  } as RequestInit & { duplex: "half" });
   await assert.rejects(
     () => readBoundedRequest(request, 7),
     RequestBodyTooLargeError,
