@@ -1,44 +1,69 @@
-# GapSkill — Roadmap do MVP
+# GapSkill — Roadmap de Milestones e Deployments
 
-## P0 — Fundação
-- [x] Criar aplicação Next.js e layout inicial.
-- [x] Criar página inicial e formulário de submissão.
-- [x] Criar endpoint de saúde.
-- [x] Criar validação inicial de submissão.
-- [x] Criar taxonomia inicial e comparador determinístico.
-- [x] Documentar requisitos, arquitectura, WhatsApp e segurança.
-- [ ] Instalar dependências e executar build/lint.
-- [ ] Adicionar testes automatizados.
+**Regra operacional:** não publicar cada correcção nem cada commit. O trabalho acumula-se na branch `main` até fechar um milestone completo. Cada milestone é um bloco funcional coerente e constitui um ponto candidato a deployment. O deployment só acontece depois dos critérios de fecho estarem comprovados e da autorização de publicação aplicável; não fazer deploy durante o trabalho interno do milestone.
 
-## P1 — Análise real
-- [ ] Persistência PostgreSQL e migrações.
-- [ ] Armazenamento privado de documentos.
-- [x] Extração de texto PDF/DOCX (primeira versão; validar em ambiente de execução).
-- [ ] Extração segura de anúncios com fallback manual.
-- [ ] Esquemas validados para extração estruturada.
-- [ ] Serviço de normalização com taxonomia versionada.
-- [ ] Pipeline assíncrono e estados de análise.
-- [ ] Relatório de análise com evidências e confiança.
-- [ ] Validação humana com conjunto de exemplos.
+**Princípios**
+- Desenvolver directamente na `main`; não abrir branches de trabalho sem pedido explícito.
+- Agrupar alterações profundas e relacionadas; evitar ciclos de deployment para alterações cosméticas.
+- Nenhum segredo, CV real ou comprovativo financeiro no repositório.
+- Não alterar dados de produção nem executar migrações destrutivas sem autorização explícita.
+- Não activar pagamentos, preços, remuneração ou políticas ainda não decididos.
+- Não apresentar dados simulados como resultados reais.
+- Percentagens de progresso devem reflectir tarefas verificadas; distinguir código implementado de validação e deployment.
+- Um milestone não fecha só por a interface existir: requer testes relevantes, revisão de segurança e evidência real de lint, TypeScript, testes e build.
+- Se os checks falharem, corrigir dentro do mesmo milestone e não publicar.
 
-## P2 — Produto
-- [ ] Autenticação e perfil profissional.
-- [ ] Histórico e acesso seguro aos relatórios.
-- [ ] Catálogo de formação e competências associadas.
-- [ ] Manifestação de interesse e métricas de conversão.
-- [ ] Painel administrativo.
-- [ ] Pedidos de exportação e eliminação de dados.
+## Milestones de implementação
 
-## P3 — WhatsApp
-- [ ] Configurar Meta WhatsApp Cloud API.
-- [ ] Webhooks e validação de assinatura.
-- [ ] Fluxo de URL + CV + consentimento.
-- [ ] Processamento assíncrono e mensagens de estado.
-- [ ] Ligação segura ao relatório Web.
-- [ ] Opt-out, help e tratamento de erros.
+| ID | Bloco publicável | Âmbito agrupado | Dependências | Critérios obrigatórios de fecho |
+|---|---|---|---|---|
+| **GS-M0** | Base técnica e qualidade de entrega | Inventário do código existente; compatibilidade de Next.js/React/TypeScript; configuração de ambientes; scripts e CI; erros de build; contratos de API; documentação e critérios de teste | — | Lint, TypeScript, testes existentes e build executados; falhas conhecidas documentadas; nenhuma funcionalidade existente quebrada. É a base técnica, não uma publicação comercial isolada. |
+| **GS-M1** | Identidade, privacidade e ficheiros | Autenticação; perfil do estudante; RBAC no servidor; consentimento versionado; auditoria; upload privado e validação de ficheiros; retenção/exportação/apagamento definidos | GS-M0 | Testes de acesso não autorizado e isolamento; ficheiros não públicos; consentimentos auditáveis; fluxos de erro tratados. Migrações revistas e reversíveis quando possível. |
+| **GS-M2** | CV e vagas com dados rastreáveis | Versões de CV; PDF/DOCX e fluxo de imagem/OCR preparado; extracção com evidência e confiança; colagem de vaga/link e inserção manual; normalização, prazos, estados e deduplicação inicial | GS-M1 | Testes com fixtures representativas; ficheiros inválidos e baixa confiança tratados; protecção SSRF para URLs; origem e data da vaga guardadas; nenhuma extracção inventada apresentada como facto. |
+| **GS-M3** | Conhecimento de cargos e análise de lacunas | Taxonomia; famílias de cargos; grafos versionados de tarefas/subtarefas; revisão humana; comparação vaga–CV; pontuação reproduzível; relatório gratuito e detalhado | GS-M2 | Conjunto de casos de validação revisto; evidências ligadas à origem; pontuação neutra em relação a compras; níveis declarados separados dos verificados; revisão e versões auditáveis. |
+| **GS-M4** | Diagnóstico e simuladores verificáveis | Banco versionado de questões; tentativas; rubricas; exercícios práticos; temporização/limites; reavaliação e comparação antes/depois | GS-M3 | Testes de integridade e repetição; resultados reproduzíveis; diagnóstico actualiza apenas competências efectivamente avaliadas; trilho de auditoria. |
+| **GS-M5** | Formação, turmas e aulas | Catálogo de cursos/módulos; planos de formação; turmas; calendário; lista de espera; lotação; aulas, presenças, materiais e gravações; cancelamento/reposição | GS-M3; GS-M1 | Testes de lotação, prazos, cancelamento, reposição e presença; incompatibilidade com prazo da vaga claramente indicada; integrações externas podem permanecer desactivadas até configuração. |
+| **GS-M6** | Pedidos, carteira, créditos e pagamentos | Produtos/preços configuráveis; pedidos; ledger append-only; reserva/consumo/devolução de créditos; M-Pesa API; transferência com comprovativo e aprovação manual; reconciliação, recibos e reembolsos | GS-M1; GS-M5 | Testes de idempotência, concorrência, callbacks, duplicados e compensação; transferência não aprovada não liberta serviço; aprovação financeira segregada. Activação comercial depende das decisões pendentes e credenciais operacionais. |
+| **GS-M7** | Operação de consultores | Manifestação de interesse; triagem; avaliação; contratação/onboarding; disponibilidade; atribuição e suplência; registo de aula; avaliação; pré-nota e pagamento | GS-M5; GS-M6 | Interesse público não cria conta; acessos limitados; estudante não expõe CV completo ao consultor; aprovação de pagamento segregada; ciclo de suspensão/desligamento testado. Tarifas só após decisão formal. |
+| **GS-M8** | Prescrição personalizada e passaporte | Plano por vaga e orçamento; compra integral ou por itens; progresso; alertas de prazo; relatório de evolução; passaporte de competências, PDF/QR e validade | GS-M3; GS-M4; GS-M5; GS-M6 | Plano respeita prazo e disponibilidade; estados declarada/verificada explícitos; acesso partilhável limitado e validade verificável; custos e opções comerciais configurados apenas após aprovação. |
+| **GS-M9** | Aquisição, comunicação e crescimento | Site público final; páginas indexáveis por famílias de cargos; alertas por email/SMS/WhatsApp; preferências e opt-out; UTM e funil; formulário de interesse de consultores | GS-M2; GS-M3; GS-M7 | Consentimentos respeitados; webhooks autenticados; erros e duplicados tratados; páginas não prometem emprego; recolha de dados minimizada. |
+| **GS-M10** | Backoffice, analítica e preparação de escala | Gestão de vagas, taxonomia, grafos, conteúdos, utilizadores, suporte, preços e políticas; métricas de funil, receita, créditos, qualidade, lotação e lacunas sem oferta | GS-M3 a GS-M9 | Métricas reconciliadas com dados operacionais; filtros por papel; testes de autorização e desempenho; decisões de produção e políticas legais revistas. |
+| **GS-M11** | Hardening e release de produção | Regressão ponta a ponta; segurança e isolamento; acessibilidade; observabilidade; backups e teste de restore; desempenho; revisão de privacidade e fiscal; runbook e rollback | Milestones anteriores necessários ao âmbito de lançamento | Todos os checks obrigatórios verdes; fluxos críticos testados; sem vulnerabilidades bloqueadoras conhecidas; restore e rollback documentados; lista de limitações aprovada. |
 
-## P4 — Inteligência de mercado
-- [ ] Deduplicação de anúncios.
-- [ ] Indicadores por período, sector e profissão.
-- [ ] Limiares de agregação e proteção contra reidentificação.
-- [ ] Relatórios comerciais e validação do modelo de receita.
+## Gatilho de deployment por milestone
+
+Para cada milestone, seguir exactamente este ciclo:
+
+1. **Construção agrupada:** acumular commits relacionados na `main`; não publicar por pequenas alterações.
+2. **Validação local/CI:** executar lint, TypeScript, testes e build, além dos testes específicos do bloco.
+3. **Revisão funcional e de segurança:** validar permissões, estados de erro, persistência, migrações e regressões relevantes.
+4. **Fecho formal:** registar o que foi implementado, evidências, limitações e percentual verificado.
+5. **Deployment do bloco:** apenas após o fecho e autorização de publicação aplicável. Se algum critério falhar, não publicar e continuar no mesmo milestone.
+6. **Verificação pós-deployment:** confirmar health check, logs, rotas principais e migrações/compatibilidade; registar o resultado. Não repetir deploy para ajustes menores; acumular ajustes no próximo bloco, excepto se houver incidente de produção que exija correcção urgente.
+
+Um deployment pode ser adiado mesmo depois do fecho técnico se faltarem credenciais, aprovações comerciais, requisitos legais ou autorização. O fecho do milestone não significa automaticamente que todos os serviços externos estejam activos.
+
+## Gates de qualidade
+
+- **Gate A — Base segura:** GS-M0 e GS-M1.
+- **Gate B — Análise fiável:** GS-M2 e GS-M3.
+- **Gate C — Competência verificada:** GS-M4.
+- **Gate D — Operação e dinheiro íntegros:** GS-M5, GS-M6 e GS-M7.
+- **Gate E — Jornada completa:** GS-M8 e GS-M9.
+- **Gate F — Produção preparada:** GS-M10 e GS-M11.
+
+## Decisões de negócio ainda pendentes
+
+Não inventar nem activar por omissão: validade, reembolso, conversão e bónus de créditos; preços; remuneração de consultores; fontes prioritárias e acordos de vagas; fornecedor de videoconferência e política de gravação; facturação/IVA/retenções; critérios de turmas e datas de corte; passaporte e dados visíveis a terceiros; domínio/marca final.
+
+## Modelo de reporte contínuo
+
+Em cada continuação do projecto, reportar:
+- milestone actual e percentagem verificada desse milestone;
+- progresso global estimado, explicitamente separado de funcionalidades apenas planeadas;
+- alterações agrupadas e commits relevantes;
+- resultados observados de lint, TypeScript, testes e build;
+- riscos/bloqueios e critério que falta para o próximo deployment;
+- estado do último deployment (não iniciado, autorizado, em curso ou verificado).
+
+**Estado inicial deste roadmap:** plano de milestones definido; não implica que os blocos funcionais estejam implementados nem autoriza por si só um deployment.
