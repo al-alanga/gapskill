@@ -49,7 +49,7 @@ export function analyzeTexts(jobText:string,cvText:string):AnalysisReport {
  const names=new Map(SKILLS.map(s=>[s.id,s.name]));
  const confidence=estimateConfidence(safeJobText,safeCvText,requirements.length);
  return {
-  title:jobText.split("\n").map(s=>s.trim()).find(s=>s.length>=5&&s.length<=120)??"Oportunidade profissional",
+  title:safeJobText.split("\n").map(s=>s.trim()).find(s=>s.length>=5&&s.length<=120)??"Oportunidade profissional",
   jobSummary:safeJobText.slice(0,700),cvSummary:safeCvText.slice(0,500),compatibilityScore:comparison.score,
   analysisConfidence:confidence.confidence,confidenceExplanation:confidence.explanation,requirements,
   gaps:comparison.results.map(g=>({...g,skillName:names.get(g.skillId)??g.skillName})),
