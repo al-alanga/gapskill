@@ -94,3 +94,14 @@ test("validateJobUrl blocks IPv4 special-purpose ranges, including all of 192.0.
     assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
   }
 });
+
+
+test("validateJobUrl rejects IPv6 documentation and transition addresses", () => {
+  for (const address of [
+    "http://[2001:db8::1]/",
+    "http://[2001:2::1]/",
+    "http://[2002:7f00:1::]/",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
