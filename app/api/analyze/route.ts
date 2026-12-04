@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { analyzeTexts } from "@/lib/analysis";
 import { extractDocumentText, MAX_DOCUMENT_BYTES } from "@/lib/document-text";
 import { normalizeJobText, validateJobUrl } from "@/lib/job-text";
+import { readBoundedRequest, RequestBodyTooLargeError } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -33,7 +34,8 @@ export async function POST(request: Request) {
         return privateJson({ error: "O pedido excede o limite permitido para o CV." }, { status: 413 });
       }
     }
-    const formData = await request.formData();
+    const boundedRequest = await readBoundedRequest(request, MAX_DOCUMENT_BYTES + 1_000_000);
+    const formData = await boundedRequest.formData();
     const jobUrlRaw = String(formData.get("jobUrl") ?? "").trim();
     const manualJobText = String(formData.get("jobText") ?? "").trim();
     const consentVersion = String(formData.get("consent") ?? "");
@@ -75,6 +77,9 @@ export async function POST(request: Request) {
       persistence: "not_configured",
     }, { status: 200 });
   } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return privateJson({ error: error.message }, { status: 413 });
+    }
     const message = error instanceof Error ? error.message : "";
     const clientErrorPatterns = [
       "URL válido", "HTTP/HTTPS", "endereço não pode", "portas Web",
