@@ -21,6 +21,9 @@ export async function readBoundedRequest(request: Request, maxBytes: number): Pr
     });
   }
 
+  const headers = new Headers(request.headers);
+  headers.delete("content-length");
+  headers.delete("transfer-encoding");
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -42,7 +45,7 @@ export async function readBoundedRequest(request: Request, maxBytes: number): Pr
   const body = new Blob(chunks).stream();
   return new Request(request.url, {
     method: request.method,
-    headers: request.headers,
+    headers,
     body,
     // A streaming body requires Node's fetch Request implementation to use duplex.
     duplex: "half",
