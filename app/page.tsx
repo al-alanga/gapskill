@@ -65,7 +65,25 @@ export default function HomePage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Não foi possível concluir a análise.");
       if (data.status === "completed" && data.report) {
-        sessionStorage.setItem("gapskill:last-report", JSON.stringify(data.report));
+        // Store only fields rendered by the results page; do not retain CV/job text summaries.
+        const report = data.report;
+        const displayReport = {
+          title: report.title,
+          compatibilityScore: report.compatibilityScore,
+          analysisConfidence: report.analysisConfidence,
+          confidenceExplanation: report.confidenceExplanation,
+          requirements: Array.isArray(report.requirements)
+            ? report.requirements.map(({ skillId, mandatory, weight, requiredLevel }) => ({
+                skillId, mandatory, weight, requiredLevel,
+              }))
+            : [],
+          gaps: Array.isArray(report.gaps) ? report.gaps : [],
+          matchedSkills: Array.isArray(report.matchedSkills) ? report.matchedSkills : [],
+          notEvidencedSkills: Array.isArray(report.notEvidencedSkills) ? report.notEvidencedSkills : [],
+          mandatoryGaps: report.mandatoryGaps,
+          disclaimer: report.disclaimer,
+        };
+        sessionStorage.setItem("gapskill:last-report", JSON.stringify(displayReport));
         window.location.assign("/resultado");
         return;
       }
