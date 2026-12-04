@@ -23,11 +23,14 @@ function splitEvidenceUnits(text:string):string[] {
 function normalizeForRules(text:string):string {
  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 }
-function isNegatedRequirement(text:string, index:number):boolean {
- const prefix=normalizeForRules(text).slice(Math.max(0,index-80),index);
- // Handle both "Excel is not required" (negation before marker) and
- // "Excel is not a mandatory requirement" (negation immediately before marker).
- return /(?:nao\s+(?:e\s+)?|nao\s+constitui\s+|nao\s+sera\s+|not\s+|isnt\s+|is\s+not\s+|is\s+optional\s+|optional\s+|is\s+not\s+(?:a\s+)?|is\s+not\s+required\s*)$/i.test(prefix);
+function isNegatedRequirement(text:string, markerIndex:number, markerLength:number):boolean {
+ const before=text.slice(Math.max(0,markerIndex-80),markerIndex);
+ const after=text.slice(markerIndex+markerLength,markerIndex+markerLength+24);
+ // Negation can precede the marker ("not required") or follow a broad marker
+ // ("required is not" is unusual); keep the common English and Portuguese forms explicit.
+ if(/(?:nao\s+(?:e\s+)?|nao\s+constitui\s+|nao\s+sera\s+|not\s+|isnt\s+|is\s+not\s+|is\s+optional\s+|optional\s+)$/i.test(before)) return true;
+ if(/^\s+(?:is\s+)?not\b/i.test(after)) return true;
+ return false;
 }
 function isMandatoryRequirement(text:string):boolean {
  const normalized=normalizeForRules(text);
@@ -35,7 +38,7 @@ function isMandatoryRequirement(text:string):boolean {
   const needle=normalizeForRules(term);
   let index=normalized.indexOf(needle);
   while(index>=0) {
-   if(!isNegatedRequirement(normalized,index)) return true;
+   if(!isNegatedRequirement(normalized,index,needle.length)) return true;
    index=normalized.indexOf(needle,index+needle.length);
   }
   return false;
