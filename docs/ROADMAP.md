@@ -107,3 +107,13 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **GS-M1:** estimativa de progresso 60%; a funcionalidade de controlo local está implementada, mas não substitui autenticação, RBAC, auditoria durável, armazenamento privado nem direitos do titular no servidor.
 - **Validação:** CI do commit `bcb25f6` estava em curso no momento da consulta; o commit de documentação `9fe018d` ainda não tinha resultado CI visível. Não declarar o conjunto totalmente validado antes da conclusão.
 - **Deployment:** bloqueado/não iniciado; nenhuma publicação nem migração de base de dados foi executada.
+
+
+### Registo de intervenção — 2026-12-04 (contrato de privacidade partilhado)
+
+- **Alterações agrupadas:** criada `lib/privacy.ts` com a versão do aviso e a chave do relatório local; formulário e endpoint de análise usam a mesma constante de versão; a página de resultados usa a mesma chave para leitura e eliminação. A eliminação local passou também a apresentar erro explícito se o navegador bloquear o acesso ao armazenamento.
+- **Teste novo:** `tests/privacy.test.ts` verifica o formato/versionamento do aviso e a chave de armazenamento.
+- **Commits:** `589419f2c0209982f36c8d0860828902aefbbcf4` (constantes), `cc1ce7f` e `c16ba63` (formulário/API), `c5292911b628c6463b54a2ff5534ad1c9f2c2934` e `e464647e7d15cf445b19e72d55b18a4915f3702d` (resultado), `33d539c66816f22a7e64601c75280f94848e288f` (teste).
+- **GS-M1:** estimativa 62%; coerência de implementação local reforçada, mas identidade, RBAC, consentimento/auditoria persistente, armazenamento privado e eliminação/exportação no servidor continuam por implementar.
+- **CI:** os workflows dos commits mais recentes estão em curso ou em fila no momento do registo. Não declarar o conjunto verde antes de confirmar os gates de lint, TypeScript, testes e build.
+- **Deployment/base de dados:** nenhum deployment e nenhuma migração ou alteração à base de dados.
