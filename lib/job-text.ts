@@ -22,6 +22,9 @@ function isBlockedIPv6(host: string): boolean {
   const normalized = host.toLowerCase();
   if (normalized === "::" || normalized === "::1") return true;
   if (/^(fc|fd)/.test(normalized) || /^fe[89ab]/.test(normalized) || normalized.startsWith("ff")) return true;
+  // Documentation and benchmarking prefixes must not be treated as public targets.
+  if (/^2001:(?:db8|0*2)(?::|$)/.test(normalized)) return true;
+  if (normalized.startsWith("2002:")) return true; // 6to4 can embed an IPv4 destination.
   // Treat every IPv4-mapped IPv6 address as blocked here. The dotted form
   // can be checked directly; hexadecimal forms are intentionally rejected too,
   // so ::ffff:7f00:1 cannot bypass the loopback restriction.
