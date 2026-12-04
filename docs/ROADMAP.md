@@ -78,3 +78,12 @@ Este registo complementa o plano; não altera nem flexibiliza os gates de deploy
 - **Próximo gate:** construir identidade e autorização no servidor antes de permitir histórico ou persistência de CV/resultados. Não executar migrações nem alterar dados de produção sem autorização explícita; não inventar fornecedor ou configuração operacional ausente.
 
 Percentagens são estimativas de execução, não uma declaração de prontidão para produção. A conclusão de cada gate depende de testes específicos e evidência CI do commit correspondente.
+
+
+### Registo de intervenção — 2026-12-04 (hardening HTTP)
+
+- **Alteração agrupada:** adicionados cabeçalhos globais de segurança do browser em `next.config.ts`: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritiva para câmara/microfone/geolocalização e `Cross-Origin-Opener-Policy: same-origin`. O cabeçalho `X-Powered-By` continua desactivado.
+- **Motivo:** reduzir MIME sniffing, embedding em frames, exposição de referenciadores e acesso desnecessário a capacidades do dispositivo. Estes cabeçalhos são uma camada defensiva; não substituem autenticação, autorização, CSP revista nem testes de isolamento.
+- **GS-M1:** progresso estimado actualizado para 55% (hardening e privacidade parcial; identidade, persistência, auditoria e direitos do titular continuam bloqueadores do fecho).
+- **Validação:** commit `ac4f039d146443db4f6fa44864586f4ffb3b7cbe`; CI deste commit pendente de execução/conclusão no momento deste registo. O CI verde anterior em `a7c01b6` valida os gates de testes, TypeScript, lint e build para o código anterior, não para esta alteração.
+- **Deployment:** continua bloqueado; nenhuma publicação foi iniciada ou autorizada por esta intervenção.
