@@ -21,10 +21,15 @@ function makeRequirements(jobText:string):ExtractedRequirement[] {
  const lines=jobText.split(/[\n.!;•]+/).map(s=>s.trim()).filter(s=>s.length>2);
  const found=new Map<string,ExtractedRequirement>();
  for(const skill of findSkillsInText(jobText)) {
-  const line=lines.find(l=>findSkillsInText(l).some(s=>s.id===skill.id))??skill.name;
-  const lower=line.toLowerCase(), mandatory=REQUIRED.some(m=>lower.includes(m)), preferred=PREFERRED.some(m=>lower.includes(m));
-  const item={skillId:skill.id,evidenceText:line.slice(0,500),mandatory,weight:mandatory?3:preferred?1:2,requiredLevel:levelFromEvidence(line)};
-  const old=found.get(skill.id); if(!old||item.weight>old.weight) found.set(skill.id,item);
+  const matchingLines=lines.filter(line=>findSkillsInText(line).some(match=>match.id===skill.id));
+  const candidates=matchingLines.map(line=>{
+   const lower=line.toLowerCase(), mandatory=REQUIRED.some(m=>lower.includes(m)), preferred=PREFERRED.some(m=>lower.includes(m));
+   return {skillId:skill.id,evidenceText:line.slice(0,500),mandatory,weight:mandatory?3:preferred?1:2,requiredLevel:levelFromEvidence(line)};
+  });
+  candidates.sort((a,b)=>b.weight-a.weight||b.requiredLevel-a.requiredLevel);
+  const item=candidates[0]??{skillId:skill.id,evidenceText:skill.name,mandatory:false,weight:2,requiredLevel:1};
+  const old=found.get(skill.id);
+  if(!old||item.weight>old.weight||(item.weight===old.weight&&item.requiredLevel>old.requiredLevel)) found.set(skill.id,item);
  }
  return [...found.values()];
 }
