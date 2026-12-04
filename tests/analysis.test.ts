@@ -78,7 +78,7 @@ test("analysis does not report skills that are absent from the job text as job r
 
 test("analysis preserves advanced level evidence when repeated skill requirements have equal weight", () => {
   const report = analyzeTexts(
-    "Engenheiro de dados\\nExcel avançado é obrigatório.\\nExcel básico é obrigatório.",
+    "Engenheiro de dados\nExcel avançado é obrigatório.\nExcel básico é obrigatório.",
     "Utilizei Excel em relatórios.",
   );
   const excel = report.requirements.find((requirement) => requirement.skillId === "excel");
