@@ -4,6 +4,7 @@ import { extractDocumentText, MAX_DOCUMENT_BYTES } from "@/lib/document-text";
 import { normalizeJobText, validateJobUrl } from "@/lib/job-text";
 import { readBoundedRequest, RequestBodyTooLargeError } from "@/lib/request-body";
 import { InvalidMultipartRequestError, parseMultipartFormData } from "@/lib/multipart";
+import { PRIVACY_NOTICE_VERSION } from "@/lib/privacy";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
     const jobUrlRaw = String(formData.get("jobUrl") ?? "").trim();
     const manualJobText = String(formData.get("jobText") ?? "").trim();
     const consentVersion = String(formData.get("consent") ?? "");
-    const consent = consentVersion === "privacy-2026-12-04-v1";
+    const consent = consentVersion === PRIVACY_NOTICE_VERSION;
     const cv = formData.get("cv");
 
     if (!consent) return privateJson({ error: "É necessário autorizar o tratamento dos dados para esta análise." }, { status: 400 });
