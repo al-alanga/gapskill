@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, CircleAlert, GraduationCap, Target, Trash2 } from "lucide-react";
+import { LOCAL_REPORT_STORAGE_KEY } from "@/lib/privacy";
 
 type Gap = {
   skillId: string; skillName: string; status: "matched" | "partial" | "not_evidenced";
@@ -18,7 +19,7 @@ export default function ResultPage() {
   const [cleared, setCleared] = useState(false);
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem("gapskill:last-report");
+      const raw = sessionStorage.getItem(LOCAL_REPORT_STORAGE_KEY);
       if (raw) setReport(JSON.parse(raw) as Report);
     } catch { setReport(null); }
   }, []);
@@ -76,7 +77,7 @@ export default function ResultPage() {
       </section>
 
       <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950"><CircleAlert className="mt-0.5 shrink-0" size={20}/><p>{report.disclaimer} Este resultado é preliminar, utiliza uma taxonomia ainda limitada e não é guardado numa conta ou base de dados nesta versão.</p></div>
-      <div className="mt-8 flex flex-col items-center justify-center gap-4"><Link href="/" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-white"><CheckCircle2 size={18}/> Analisar outra oportunidade</Link><button type="button" onClick={() => { try { sessionStorage.removeItem("gapskill:last-report"); } finally { setReport(null); setCleared(true); } }} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Trash2 size={16}/> Eliminar relatório deste navegador</button><Link href="/metodologia" className="text-sm font-medium text-brand hover:underline">Consultar metodologia</Link><Link href="/privacidade" className="text-sm text-slate-500 hover:underline">Privacidade e tratamento de dados</Link></div>
+      <div className="mt-8 flex flex-col items-center justify-center gap-4"><Link href="/" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-white"><CheckCircle2 size={18}/> Analisar outra oportunidade</Link><button type="button" onClick={() => { try { sessionStorage.removeItem(LOCAL_REPORT_STORAGE_KEY); } finally { setReport(null); setCleared(true); } }} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Trash2 size={16}/> Eliminar relatório deste navegador</button><Link href="/metodologia" className="text-sm font-medium text-brand hover:underline">Consultar metodologia</Link><Link href="/privacidade" className="text-sm text-slate-500 hover:underline">Privacidade e tratamento de dados</Link></div>
     </div>
   </main>;
 }
