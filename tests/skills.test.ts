@@ -52,7 +52,7 @@ test("compareSkills sanitizes invalid numeric inputs instead of returning NaN", 
     [{ skillId: "excel", requiredLevel: Number.NaN, weight: Number.NaN, mandatory: true }],
     [{ skillId: "excel", level: Number.NaN, evidence: "declared" }],
   );
-  assert.equal(result.score, 0);
+  assert.equal(result.score, null);
   assert.equal(result.results[0].requiredLevel, 1);
   assert.equal(result.results[0].candidateLevel, 1);
   assert.equal(Number.isNaN(result.score), false);
