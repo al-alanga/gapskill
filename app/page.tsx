@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import type { AnalysisReport } from "@/lib/analysis";
 import {
   ArrowDown, ArrowRight, BrainCircuit, BriefcaseBusiness, CheckCircle2,
   FileText, GraduationCap, Link2, LockKeyhole, ShieldCheck, Target,
@@ -66,7 +67,7 @@ export default function HomePage() {
       if (!response.ok) throw new Error(data.error ?? "Não foi possível concluir a análise.");
       if (data.status === "completed" && data.report) {
         // Store only fields rendered by the results page; do not retain CV/job text summaries.
-        const report = data.report;
+        const report = data.report as AnalysisReport;
         const displayReport = {
           title: report.title,
           compatibilityScore: report.compatibilityScore,
