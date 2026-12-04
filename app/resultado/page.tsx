@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, CircleAlert, GraduationCap, Target } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleAlert, GraduationCap, Target, Trash2 } from "lucide-react";
 
 type Gap = {
   skillId: string; skillName: string; status: "matched" | "partial" | "not_evidenced";
@@ -15,6 +15,7 @@ type Report = {
 };
 export default function ResultPage() {
   const [report, setReport] = useState<Report | null>(null);
+  const [cleared, setCleared] = useState(false);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem("gapskill:last-report");
@@ -22,7 +23,7 @@ export default function ResultPage() {
     } catch { setReport(null); }
   }, []);
 
-  if (!report) return <main className="mx-auto max-w-3xl px-5 py-16"><h1 className="text-2xl font-bold text-ink">Resultado não encontrado</h1><p className="mt-3 text-slate-600">O resultado pode ter expirado ao fechar o navegador. Inicie uma nova análise.</p><Link href="/" className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 font-semibold text-white"><ArrowLeft size={18}/> Voltar ao início</Link></main>;
+  if (!report) return <main className="mx-auto max-w-3xl px-5 py-16"><h1 className="text-2xl font-bold text-ink">{cleared ? "Relatório eliminado" : "Resultado não encontrado"}</h1><p className="mt-3 text-slate-600">{cleared ? "O relatório foi removido do armazenamento de sessão deste navegador." : "O resultado pode ter expirado ao fechar o navegador. Inicie uma nova análise."}</p><Link href="/" className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 font-semibold text-white"><ArrowLeft size={18}/> Voltar ao início</Link></main>;
 
   const score = report.compatibilityScore;
   return <main className="min-h-screen px-5 py-10 sm:py-14">
@@ -75,7 +76,7 @@ export default function ResultPage() {
       </section>
 
       <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950"><CircleAlert className="mt-0.5 shrink-0" size={20}/><p>{report.disclaimer} Este resultado é preliminar, utiliza uma taxonomia ainda limitada e não é guardado numa conta ou base de dados nesta versão.</p></div>
-      <div className="mt-8 flex flex-col items-center justify-center gap-4"><Link href="/" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-white"><CheckCircle2 size={18}/> Analisar outra oportunidade</Link><Link href="/metodologia" className="text-sm font-medium text-brand hover:underline">Consultar metodologia</Link><Link href="/privacidade" className="text-sm text-slate-500 hover:underline">Privacidade e tratamento de dados</Link></div>
+      <div className="mt-8 flex flex-col items-center justify-center gap-4"><Link href="/" className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-white"><CheckCircle2 size={18}/> Analisar outra oportunidade</Link><button type="button" onClick={() => { try { sessionStorage.removeItem("gapskill:last-report"); } finally { setReport(null); setCleared(true); } }} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Trash2 size={16}/> Eliminar relatório deste navegador</button><Link href="/metodologia" className="text-sm font-medium text-brand hover:underline">Consultar metodologia</Link><Link href="/privacidade" className="text-sm text-slate-500 hover:underline">Privacidade e tratamento de dados</Link></div>
     </div>
   </main>;
 }
