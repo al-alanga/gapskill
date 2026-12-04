@@ -98,3 +98,25 @@ test("analysis keeps summaries bounded and reports low confidence for sparse inp
   assert.ok(report.jobSummary.length <= 700);
   assert.ok(report.cvSummary.length <= 500);
 });
+
+
+test("analysis does not treat explicitly non-mandatory wording as a mandatory gap", () => {
+  const report = analyzeTexts(
+    "Excel não é obrigatório; processamento salarial é obrigatório.",
+    "Experiência em Excel básico.",
+  );
+  const excel = report.requirements.find((item) => item.skillId === "excel");
+  const payroll = report.requirements.find((item) => item.skillId === "payroll");
+  assert.equal(excel?.mandatory, false);
+  assert.equal(payroll?.mandatory, true);
+});
+
+test("CV evidence level is determined from the sentence containing the skill", () => {
+  const report = analyzeTexts(
+    "Excel avançado obrigatório.",
+    "Excel básico. Noutro projecto, preparei relatórios financeiros avançados.",
+  );
+  const excel = report.gaps.find((item) => item.skillId === "excel");
+  assert.equal(excel?.candidateLevel, 2);
+  assert.equal(excel?.status, "partial");
+});
