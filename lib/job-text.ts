@@ -46,7 +46,7 @@ export function validateJobUrl(raw: string): URL {
     throw new Error("Por segurança, só são aceites URLs nas portas Web padrão.");
   }
 
-  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
   if (
     host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
     host === "metadata.google.internal" || host.endsWith(".metadata.google.internal") ||
