@@ -81,3 +81,16 @@ test("validateJobUrl rejects additional reserved IPv4 ranges", () => {
     assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
   }
 });
+
+
+test("validateJobUrl blocks IPv4 special-purpose ranges, including all of 192.0.0.0/24", () => {
+  for (const address of [
+    "http://192.0.0.1/",
+    "http://192.0.0.9/",
+    "http://192.88.99.1/",
+    "http://198.51.100.4/",
+    "http://240.0.0.1/",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
