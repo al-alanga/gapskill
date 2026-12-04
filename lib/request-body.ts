@@ -42,7 +42,7 @@ export async function readBoundedRequest(request: Request, maxBytes: number): Pr
     reader.releaseLock();
   }
 
-  const body = new Blob(chunks).stream();
+  const body = new Blob(chunks.map((chunk) => new Uint8Array(chunk).buffer)).stream();
   return new Request(request.url, {
     method: request.method,
     headers,
