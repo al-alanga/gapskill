@@ -17,13 +17,26 @@ function levelFromEvidence(text:string):number {
  if(/básic[oa]|basico|noções|nocoes|1 ano|2 anos/.test(t)) return 2;
  return 1;
 }
+function splitEvidenceUnits(text:string):string[] {
+ return text.split(/[\n.!;•]+/).map(s=>s.trim()).filter(s=>s.length>2);
+}
+function isMandatoryRequirement(text:string):boolean {
+ const normalized=text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ return REQUIRED.some(term=>{
+  const needle=term.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const index=normalized.indexOf(needle);
+  if(index<0) return false;
+  const prefix=normalized.slice(Math.max(0,index-24),index);
+  return !/(nao\\s+(e\\s+)?|nao\\s+constitui\\s+|nao\\s+sera\\s+)$/i.test(prefix);
+ });
+}
 function makeRequirements(jobText:string):ExtractedRequirement[] {
- const lines=jobText.split(/[\n.!;•]+/).map(s=>s.trim()).filter(s=>s.length>2);
+ const lines=splitEvidenceUnits(jobText);
  const found=new Map<string,ExtractedRequirement>();
  for(const skill of findSkillsInText(jobText)) {
   const matchingLines=lines.filter(line=>findSkillsInText(line).some(match=>match.id===skill.id));
   const candidates=matchingLines.map(line=>{
-   const lower=line.toLowerCase(), mandatory=REQUIRED.some(m=>lower.includes(m)), preferred=PREFERRED.some(m=>lower.includes(m));
+   const lower=line.toLowerCase(), mandatory=isMandatoryRequirement(line), preferred=PREFERRED.some(m=>lower.includes(m));
    return {skillId:skill.id,evidenceText:line.slice(0,500),mandatory,weight:mandatory?3:preferred?1:2,requiredLevel:levelFromEvidence(line)};
   });
   candidates.sort((a,b)=>b.weight-a.weight||b.requiredLevel-a.requiredLevel);
