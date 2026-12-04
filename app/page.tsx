@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import type { AnalysisReport } from "@/lib/analysis";
-import { LOCAL_REPORT_STORAGE_KEY, PRIVACY_NOTICE_VERSION } from "@/lib/privacy";
+import { LOCAL_REPORT_STORAGE_KEY, PRIVACY_NOTICE_VERSION, toLocalDisplayReport } from "@/lib/privacy";
 import {
   ArrowDown, ArrowRight, BrainCircuit, BriefcaseBusiness, CheckCircle2,
   FileText, GraduationCap, Link2, LockKeyhole, ShieldCheck, Target,
@@ -72,24 +71,7 @@ export default function HomePage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Não foi possível concluir a análise.");
       if (data.status === "completed" && data.report) {
-        // Store only fields rendered by the results page; do not retain CV/job text summaries.
-        const report = data.report as AnalysisReport;
-        const displayReport = {
-          title: report.title,
-          compatibilityScore: report.compatibilityScore,
-          analysisConfidence: report.analysisConfidence,
-          confidenceExplanation: report.confidenceExplanation,
-          requirements: Array.isArray(report.requirements)
-            ? report.requirements.map(({ skillId, mandatory, weight, requiredLevel }) => ({
-                skillId, mandatory, weight, requiredLevel,
-              }))
-            : [],
-          gaps: Array.isArray(report.gaps) ? report.gaps : [],
-          matchedSkills: Array.isArray(report.matchedSkills) ? report.matchedSkills : [],
-          notEvidencedSkills: Array.isArray(report.notEvidencedSkills) ? report.notEvidencedSkills : [],
-          mandatoryGaps: report.mandatoryGaps,
-          disclaimer: report.disclaimer,
-        };
+        const displayReport = toLocalDisplayReport(data.report); 
         sessionStorage.setItem(LOCAL_REPORT_STORAGE_KEY, JSON.stringify(displayReport));
         window.location.assign("/resultado");
         return;
