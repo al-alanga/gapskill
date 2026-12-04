@@ -42,13 +42,15 @@ function estimateConfidence(job:string,cv:string,count:number) {
  return {confidence:"low" as const,explanation:"O texto ou o número de competências identificadas é limitado. Revê os resultados manualmente."};
 }
 export function analyzeTexts(jobText:string,cvText:string):AnalysisReport {
- const requirements=makeRequirements(jobText), candidates=candidateEvidence(cvText);
+ const safeJobText = typeof jobText === "string" ? jobText.replace(/\0/g, "").trim() : "";
+ const safeCvText = typeof cvText === "string" ? cvText.replace(/\0/g, "").trim() : "";
+ const requirements=makeRequirements(safeJobText), candidates=candidateEvidence(safeCvText);
  const comparison=compareSkills(requirements.map(({skillId,requiredLevel,weight,mandatory}):SkillRequirement=>({skillId,requiredLevel,weight,mandatory})),candidates);
  const names=new Map(SKILLS.map(s=>[s.id,s.name]));
- const confidence=estimateConfidence(jobText,cvText,requirements.length);
+ const confidence=estimateConfidence(safeJobText,safeCvText,requirements.length);
  return {
   title:jobText.split("\n").map(s=>s.trim()).find(s=>s.length>=5&&s.length<=120)??"Oportunidade profissional",
-  jobSummary:jobText.slice(0,700),cvSummary:cvText.slice(0,500),compatibilityScore:comparison.score,
+  jobSummary:safeJobText.slice(0,700),cvSummary:safeCvText.slice(0,500),compatibilityScore:comparison.score,
   analysisConfidence:confidence.confidence,confidenceExplanation:confidence.explanation,requirements,
   gaps:comparison.results.map(g=>({...g,skillName:names.get(g.skillId)??g.skillName})),
   matchedSkills:comparison.results.filter(g=>g.status==="matched").map(g=>g.skillName),
