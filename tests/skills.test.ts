@@ -37,3 +37,23 @@ test("compareSkills flags a mandatory requirement below the required level", () 
   assert.equal(result.results[0].status, "partial");
   assert.equal(result.mandatoryGaps, 1);
 });
+
+
+test("findSkillsInText does not match skill names embedded in larger words", () => {
+  assert.deepEqual(findSkillsInText("O candidato demonstra excelência e comunicação interpessoal." ).map((skill) => skill.id), ["communication"]);
+});
+
+test("findSkillsInText recognizes terms with punctuation and word boundaries", () => {
+  assert.deepEqual(findSkillsInText("Utilização de PHC e Primavera ERP.").map((skill) => skill.id), ["primavera", "phc"]);
+});
+
+test("compareSkills sanitizes invalid numeric inputs instead of returning NaN", () => {
+  const result = compareSkills(
+    [{ skillId: "excel", requiredLevel: Number.NaN, weight: Number.NaN, mandatory: true }],
+    [{ skillId: "excel", level: Number.NaN, evidence: "declared" }],
+  );
+  assert.equal(result.score, 0);
+  assert.equal(result.results[0].requiredLevel, 1);
+  assert.equal(result.results[0].candidateLevel, 1);
+  assert.equal(Number.isNaN(result.score), false);
+});
