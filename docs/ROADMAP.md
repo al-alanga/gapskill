@@ -117,3 +117,13 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **GS-M1:** estimativa 62%; coerência de implementação local reforçada, mas identidade, RBAC, consentimento/auditoria persistente, armazenamento privado e eliminação/exportação no servidor continuam por implementar.
 - **CI:** os workflows dos commits mais recentes estão em curso ou em fila no momento do registo. Não declarar o conjunto verde antes de confirmar os gates de lint, TypeScript, testes e build.
 - **Deployment/base de dados:** nenhum deployment e nenhuma migração ou alteração à base de dados.
+
+
+### Registo de intervenção — 2026-12-04 (minimização verificável do relatório local)
+
+- **Alteração agrupada:** criada `toLocalDisplayReport` em `lib/privacy.ts`, com lista explícita de campos permitidos para armazenamento local. O formulário passou a usar essa função, e não um objecto montado inline. São excluídos os resumos brutos do CV/vaga e os excertos de evidência dos requisitos e lacunas.
+- **Teste de privacidade:** `tests/privacy.test.ts` inclui agora teste de minimização que verifica a ausência de texto bruto e excertos de evidência no JSON guardado, preservando os campos necessários para a página de resultados.
+- **Commits:** `d2dcaeb1d1f4086316fcf186c1ac57cc96a094f1` (helper de minimização), `ecc38ece3f491a47366c1a50dc07f7e413710a65` (integração no formulário), `a0b5a8e99e64f6ea4732d0abbf7b481f1368fc1f` (teste).
+- **GS-M1:** estimativa 64%; esta intervenção melhora a minimização de dados no browser, mas não implementa identidade, RBAC, consentimento/auditoria persistente, armazenamento privado ou eliminação/exportação no servidor.
+- **CI:** workflows dos commits novos ainda por confirmar após a última consulta; não declarar o conjunto validado sem resultados finais.
+- **Deployment/base de dados:** sem deployment e sem alterações à base de dados.
