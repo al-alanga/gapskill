@@ -56,3 +56,10 @@ A base inicial contém página pública, endpoint de análise, extracção de do
 8. Validar famílias de cargos e grafos de tarefas com revisão humana.
 9. Respeitar termos de uso das fontes de vagas; privilegiar feeds e acordos.
 10. Não publicar em produção nem alterar dados reais sem autorização explícita.
+
+
+## Modelo de milestones e publicação
+
+O desenvolvimento é agrupado em milestones funcionais. Cada milestone fechado é um ponto candidato a deployment; pequenas correcções são acumuladas no bloco em curso e não originam deployments isolados. A publicação requer critérios de qualidade verificados e autorização aplicável.
+
+Consultar [Roadmap de Milestones e Deployments](docs/ROADMAP.md) para os blocos GS-M0 a GS-M11, dependências, gates de qualidade, critérios de fecho e processo de verificação pós-deployment.
