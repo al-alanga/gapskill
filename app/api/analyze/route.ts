@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   try {
     const contentLengthHeader = request.headers.get("content-length");
     if (contentLengthHeader !== null) {
-      if (!/^\\d+$/.test(contentLengthHeader)) {
+      if (!/^\d+$/.test(contentLengthHeader)) {
         return privateJson({ error: "Cabeçalho de tamanho do pedido inválido." }, { status: 400 });
       }
       const contentLength = Number(contentLengthHeader);
