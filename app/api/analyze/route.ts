@@ -58,9 +58,7 @@ export async function POST(request: Request) {
     const report = analyzeTexts(jobText, cvText);
     return privateJson({
       status: "completed",
-      analysisId: crypto.randomUUID(),
       source: "manual_job_text",
-      file: { name: cv.name, size: cv.size, type: cv.type },
       report,
       persistence: "not_configured",
     }, { status: 200 });
