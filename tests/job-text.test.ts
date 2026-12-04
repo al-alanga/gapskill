@@ -105,3 +105,19 @@ test("validateJobUrl rejects IPv6 documentation and transition addresses", () =>
     assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
   }
 });
+
+
+test("validateJobUrl normalizes trailing-dot hostnames before local checks", () => {
+  for (const address of [
+    "http://localhost./admin",
+    "http://metadata.google.internal./",
+    "http://127.0.0.1./",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
+
+test("validateJobUrl rejects URL credentials and non-standard ports", () => {
+  assert.throws(() => validateJobUrl("https://user:pass@example.com/job"), /credenciais/i);
+  assert.throws(() => validateJobUrl("https://example.com:8443/job"), /portas Web padrão/i);
+});
