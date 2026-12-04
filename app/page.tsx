@@ -54,6 +54,11 @@ export default function HomePage() {
       return;
     }
 
+    try {
+      sessionStorage.removeItem("gapskill:last-report");
+    } catch {
+      // Storage may be unavailable in restricted browser contexts.
+    }
     setState({ kind: "loading" });
     const formData = new FormData();
     formData.set("jobUrl", jobUrl);
