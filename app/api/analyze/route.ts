@@ -20,9 +20,18 @@ const ALLOWED_TYPES = new Set([
 
 export async function POST(request: Request) {
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? 0);
-    if (contentLength > MAX_DOCUMENT_BYTES + 1_000_000) {
-      return privateJson({ error: "O pedido excede o limite permitido para o CV." }, { status: 413 });
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader !== null) {
+      if (!/^\\d+$/.test(contentLengthHeader)) {
+        return privateJson({ error: "Cabeçalho de tamanho do pedido inválido." }, { status: 400 });
+      }
+      const contentLength = Number(contentLengthHeader);
+      if (!Number.isSafeInteger(contentLength)) {
+        return privateJson({ error: "Cabeçalho de tamanho do pedido inválido." }, { status: 400 });
+      }
+      if (contentLength > MAX_DOCUMENT_BYTES + 1_000_000) {
+        return privateJson({ error: "O pedido excede o limite permitido para o CV." }, { status: 413 });
+      }
     }
     const formData = await request.formData();
     const jobUrlRaw = String(formData.get("jobUrl") ?? "").trim();
