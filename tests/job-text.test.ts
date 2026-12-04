@@ -29,7 +29,7 @@ test("validateJobUrl rejects non-standard ports", () => {
   assert.throws(() => validateJobUrl("https://empregos.example.org:3000/vaga"), /portas Web padrão/i);
 });
 
-test("validateJobUrl rejects local and private IPv4 destinations", () => {
+test("validateJobUrl rejects local, private, and reserved IPv4 destinations", () => {
   for (const address of [
     "http://localhost/admin",
     "http://127.0.0.1/admin",
@@ -37,6 +37,24 @@ test("validateJobUrl rejects local and private IPv4 destinations", () => {
     "http://192.168.1.10/admin",
     "http://172.16.0.1/admin",
     "http://169.254.169.254/latest/meta-data",
+    "http://100.64.0.1/",
+    "http://198.18.0.1/",
+    "http://203.0.113.1/",
+    "http://metadata.google.internal/",
+    "http://service.metadata.google.internal/",
+  ]) {
+    assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
+  }
+});
+
+test("validateJobUrl rejects local and unique-local IPv6 destinations", () => {
+  for (const address of [
+    "http://[::]/",
+    "http://[::1]/",
+    "http://[fc00::1]/",
+    "http://[fd12::1]/",
+    "http://[fe80::1]/",
+    "http://[ff02::1]/",
   ]) {
     assert.throws(() => validateJobUrl(address), /não pode ser utilizado/i, address);
   }
