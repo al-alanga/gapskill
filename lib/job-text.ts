@@ -1,19 +1,61 @@
 import { isIP } from "node:net";
+
 export const MAX_JOB_TEXT_CHARS = 30_000;
+
+function isBlockedIPv4(host: string): boolean {
+  const octets = host.split(".").map(Number);
+  if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  const [a, b, c] = octets;
+  return (
+    a === 0 || a === 10 || a === 127 || a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && (b === 168 || (b === 0 && c === 0) || (b === 0 && c === 2))) ||
+    (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+    (a === 203 && b === 0 && c === 113)
+  );
+}
+
+function isBlockedIPv6(host: string): boolean {
+  const normalized = host.toLowerCase();
+  if (normalized === "::" || normalized === "::1") return true;
+  if (/^(fc|fd)/.test(normalized) || /^fe[89ab]/.test(normalized) || normalized.startsWith("ff")) return true;
+  const mapped = normalized.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  return mapped ? isBlockedIPv4(mapped[1]) : false;
+}
+
 export function validateJobUrl(raw: string): URL {
   let url: URL;
-  try { url = new URL(raw); } catch { throw new Error("Indique um URL válido ou cole a descrição da vaga."); }
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error("O URL deve utilizar HTTP/HTTPS e não pode conter credenciais.");
-  if (url.port && !["80", "443"].includes(url.port)) throw new Error("Por segurança, só são aceites URLs nas portas Web padrão.");
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("Indique um URL válido ou cole a descrição da vaga.");
+  }
+  if (![ "http:", "https:" ].includes(url.protocol) || url.username || url.password) {
+    throw new Error("O URL deve utilizar HTTP/HTTPS e não pode conter credenciais.");
+  }
+  if (url.port && !["80", "443"].includes(url.port)) {
+    throw new Error("Por segurança, só são aceites URLs nas portas Web padrão.");
+  }
+
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host === "metadata.google.internal" || host === "169.254.169.254" || host === "0.0.0.0" || host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:")) throw new Error("Este endereço não pode ser utilizado.");
-  if (isIP(host) === 4 && (host.startsWith("10.") || host.startsWith("127.") || host.startsWith("192.168.") || host.startsWith("169.254.") || /^172\.(1[6-9]|2\d|3[01])\./.test(host))) throw new Error("Este endereço não pode ser utilizado.");
+  if (
+    host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+    host === "metadata.google.internal" || host.endsWith(".metadata.google.internal") ||
+    (isIP(host) === 4 && isBlockedIPv4(host)) ||
+    (isIP(host) === 6 && isBlockedIPv6(host))
+  ) {
+    throw new Error("Este endereço não pode ser utilizado.");
+  }
   return url;
 }
+
 export function normalizeJobText(text: string): string {
   const cleaned = text.replace(/\u0000/g, "").trim();
   if (!cleaned) throw new Error("Cole a descrição da vaga para continuar.");
   if (cleaned.length > MAX_JOB_TEXT_CHARS) throw new Error("A descrição da vaga excede o limite de 30.000 caracteres.");
   return cleaned;
 }
+
 /** URL fetching stays disabled until DNS/IP and redirect validation is implemented in an isolated fetcher. */
