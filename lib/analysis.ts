@@ -24,8 +24,10 @@ function normalizeForRules(text:string):string {
  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 }
 function isNegatedRequirement(text:string, index:number):boolean {
- const prefix=normalizeForRules(text).slice(Math.max(0,index-60),index);
- return /(?:nao\s+(?:e\s+)?|nao\s+constitui\s+|nao\s+sera\s+|not\s+|isnt\s+|is\s+not\s+|is\s+optional\s+|optional\s+)$/i.test(prefix);
+ const prefix=normalizeForRules(text).slice(Math.max(0,index-80),index);
+ // Handle both "Excel is not required" (negation before marker) and
+ // "Excel is not a mandatory requirement" (negation immediately before marker).
+ return /(?:nao\s+(?:e\s+)?|nao\s+constitui\s+|nao\s+sera\s+|not\s+|isnt\s+|is\s+not\s+|is\s+optional\s+|optional\s+|is\s+not\s+(?:a\s+)?|is\s+not\s+required\s*)$/i.test(prefix);
 }
 function isMandatoryRequirement(text:string):boolean {
  const normalized=normalizeForRules(text);
