@@ -120,3 +120,16 @@ test("CV evidence level is determined from the sentence containing the skill", (
   assert.equal(excel?.candidateLevel, 2);
   assert.equal(excel?.status, "partial");
 });
+
+test("analysis does not treat explicitly negated requirements as mandatory", () => {
+  const report = analyzeTexts(
+    "Excel não é obrigatório. Power BI is not required. Reconciliação bancária é indispensável.",
+    "Preparei relatórios em Excel.",
+  );
+  const excel = report.requirements.find((item) => item.skillId === "excel");
+  const powerBi = report.requirements.find((item) => item.skillId === "power_bi");
+  const reconciliation = report.requirements.find((item) => item.skillId === "reconciliation");
+  assert.equal(excel?.mandatory, false);
+  assert.equal(powerBi?.mandatory, false);
+  assert.equal(reconciliation?.mandatory, true);
+});
