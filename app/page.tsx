@@ -64,7 +64,7 @@ export default function HomePage() {
     formData.set("jobUrl", jobUrl);
     formData.set("jobText", jobText);
     formData.set("cv", cv);
-    formData.set("consent", "true");
+    formData.set("consent", "privacy-2026-12-04-v1");
 
     try {
       const response = await fetch("/api/analyze", { method: "POST", body: formData });
