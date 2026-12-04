@@ -83,19 +83,9 @@ export function findSkillsInText(text: string): Skill[] {
       const normalizedTerm = normalizeText(term);
       if (normalizedTerm.length < 2) return false;
 
-      // Avoid substring false positives such as "excel" inside "excelência".
-      // Normalization retains technical punctuation (e.g. C++, .NET), so the
-      // boundary is alphanumeric rather than a literal space.
-      const escapedTerm = normalizedTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\/** Finds taxonomy entries mentioned in text. This is a baseline matcher, not an AI extractor. */
-export function findSkillsInText(text: string): Skill[] {
-  const normalized = normalizeText(text);
-  return SKILLS.filter((skill) =>
-    [skill.name, ...skill.synonyms].some((term) => {
-      const normalizedTerm = normalizeText(term);
-      return normalizedTerm.length > 1 && normalized.includes(normalizedTerm);
-    }),
-  );
-}");
+      // Match whole terms to avoid false positives such as "excel" in "excelência".
+      // Escape regular-expression metacharacters while preserving terms like C++.
+      const escapedTerm = normalizedTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       return new RegExp(`(^|[^a-z0-9])${escapedTerm}(?![a-z0-9])`).test(normalized);
     }),
   );
