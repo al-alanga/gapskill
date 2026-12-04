@@ -3,6 +3,7 @@ import { analyzeTexts } from "@/lib/analysis";
 import { extractDocumentText, MAX_DOCUMENT_BYTES } from "@/lib/document-text";
 import { normalizeJobText, validateJobUrl } from "@/lib/job-text";
 import { readBoundedRequest, RequestBodyTooLargeError } from "@/lib/request-body";
+import { InvalidMultipartRequestError, parseMultipartFormData } from "@/lib/multipart";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       }
     }
     const boundedRequest = await readBoundedRequest(request, MAX_DOCUMENT_BYTES + 1_000_000);
-    const formData = await boundedRequest.formData();
+    const formData = await parseMultipartFormData(boundedRequest);
     const jobUrlRaw = String(formData.get("jobUrl") ?? "").trim();
     const manualJobText = String(formData.get("jobText") ?? "").trim();
     const consentVersion = String(formData.get("consent") ?? "");
@@ -77,6 +78,9 @@ export async function POST(request: Request) {
       persistence: "not_configured",
     }, { status: 200 });
   } catch (error) {
+    if (error instanceof InvalidMultipartRequestError) {
+      return privateJson({ error: error.message }, { status: 400 });
+    }
     if (error instanceof RequestBodyTooLargeError) {
       return privateJson({ error: error.message }, { status: 413 });
     }
