@@ -67,3 +67,14 @@ Em cada continuação do projecto, reportar:
 - estado do último deployment (não iniciado, autorizado, em curso ou verificado).
 
 **Estado inicial deste roadmap:** plano de milestones definido; não implica que os blocos funcionais estejam implementados nem autoriza por si só um deployment.
+
+## Estado de execução verificado — 2026-12-04
+
+Este registo complementa o plano; não altera nem flexibiliza os gates de deployment.
+
+- **GS-M0 — 100% (fecho técnico):** lint, TypeScript, testes unitários e build passaram no commit `dc3fd75cfa2f853f7f1c565b92117656b8387667`. Evidência CI: https://github.com/al-alanga/gapskill/actions/runs/47376637653. O milestone é tecnicamente fechado; não representa autorização de publicação nem certifica a prontidão comercial.
+- **GS-M1 — em curso:** existem validação inicial de consentimento por versão, limites e verificação básica de assinatura de PDF/DOCX, respostas sem cache e informação de privacidade. Permanecem por implementar autenticação, perfil persistente, autorização por proprietário no servidor, registo durável de consentimentos/auditoria, armazenamento privado e fluxos verificáveis de exportação/eliminação. A versão actual não deve ser descrita como conta autenticada nem como consentimento auditado.
+- **Deployment:** bloqueado/não iniciado. Não foi efectuado deployment nesta intervenção.
+- **Próximo gate:** construir identidade e autorização no servidor antes de permitir histórico ou persistência de CV/resultados. Não executar migrações nem alterar dados de produção sem autorização explícita; não inventar fornecedor ou configuração operacional ausente.
+
+Percentagens são estimativas de execução, não uma declaração de prontidão para produção. A conclusão de cada gate depende de testes específicos e evidência CI do commit correspondente.
