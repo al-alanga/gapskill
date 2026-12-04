@@ -1,4 +1,4 @@
-import { compareSkills, findSkillsInText, SKILLS, type CandidateSkill, type GapResult, type SkillRequirement } from "@/lib/skills";
+import { compareSkills, findSkillsInText, SKILLS, type CandidateSkill, type GapResult, type SkillRequirement } from "./skills";
 
 export interface ExtractedRequirement { skillId: string; evidenceText: string; mandatory: boolean; weight: number; requiredLevel: number; }
 export interface AnalysisReport {
