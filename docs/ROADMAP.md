@@ -97,3 +97,13 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **GS-M1:** estimativa de progresso 58%; é hardening da entrada da API, não implementação de identidade. Autenticação, RBAC, persistência auditável, armazenamento privado e direitos do titular continuam em falta.
 - **Validação CI:** no momento do registo, os workflows dos três commits estavam em curso; não declarar lint, TypeScript, testes e build aprovados para este conjunto até à conclusão do CI.
 - **Deployment:** bloqueado/não iniciado. Não foi feito deployment nem alteração à base de dados.
+
+
+### Registo de intervenção — 2026-12-04 (eliminação local do relatório)
+
+- **Alteração agrupada:** a página `/resultado` oferece agora a acção explícita “Eliminar relatório deste navegador”, que remove `gapskill:last-report` do `sessionStorage` e apresenta confirmação. A página de privacidade descreve esta capacidade.
+- **Limite importante:** a acção elimina apenas a cópia local do relatório nesta sessão/navegador. Não apaga logs de infraestrutura nem cria um mecanismo de eliminação de dados no servidor; esses fluxos continuam dependentes de política de retenção, identidade e persistência ainda não implementadas.
+- **Commits:** `bcb25f66ac4d90acb93aa9b70aadf96b4c7593ac` (acção de eliminação local); `9fe018debe3c0118143f0b5c7f0d433de859e622` (texto de privacidade).
+- **GS-M1:** estimativa de progresso 60%; a funcionalidade de controlo local está implementada, mas não substitui autenticação, RBAC, auditoria durável, armazenamento privado nem direitos do titular no servidor.
+- **Validação:** CI do commit `bcb25f6` estava em curso no momento da consulta; o commit de documentação `9fe018d` ainda não tinha resultado CI visível. Não declarar o conjunto totalmente validado antes da conclusão.
+- **Deployment:** bloqueado/não iniciado; nenhuma publicação nem migração de base de dados foi executada.
