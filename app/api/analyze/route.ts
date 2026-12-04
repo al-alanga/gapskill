@@ -65,8 +65,14 @@ export async function POST(request: Request) {
       persistence: "not_configured",
     }, { status: 200 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível concluir a análise.";
-    const status = /URL válido|HTTP\/HTTPS|endereço não pode|portas Web/.test(message) ? 400 : /Formato não suportado/.test(message) ? 400 : /excede o limite/.test(message) ? 413 : 422;
-    return privateJson({ error: message }, { status });
+    const message = error instanceof Error ? error.message : "";
+    const clientError = /URL válido|HTTP\\/HTTPS|endereço não pode|portas Web|descrição da vaga|Formato não suportado|conteúdo do ficheiro|documento está vazio|Não foi possível extrair texto|texto acima do limite|limite de 30\\.000 caracteres/i.test(message);
+    const tooLarge = /excede o limite|acima do limite|limite de 30\\.000 caracteres/i.test(message);
+    const status = tooLarge ? 413 : clientError ? 400 : 500;
+    const safeMessage = clientError
+      ? message
+      : "Não foi possível concluir a análise. Verifique o ficheiro e tente novamente.";
+    return privateJson({ error: safeMessage }, { status });
+
   }
 }
