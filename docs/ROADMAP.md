@@ -156,3 +156,14 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **CI deste bloco:** aguardar workflows de `02e99fa` e `b0424b0`; ainda não declarar o bloco verde.
 - **GS-M1:** estimativa de progresso 68%. Continua bloqueado por identidade/RBAC no servidor, auditoria e consentimento persistentes, armazenamento privado e gestão de dados do titular.
 - **Deployment/base de dados:** nenhum deployment intencional; nenhuma alteração à base de dados.
+
+
+### Registo de intervenção — 2026-12-07 (limite total do relatório serializado)
+
+- **Alteração:** `parseLocalDisplayReport` rejeita agora conteúdo serializado superior a 1.000.000 caracteres antes de chamar `JSON.parse`, para reduzir o custo de parsing de dados locais anormalmente grandes.
+- **Teste:** adicionado caso que confirma a rejeição antes do parsing.
+- **Ajuste de tipos:** o tipo local da página de resultados deixou de declarar `evidenceText` nos requisitos, alinhando-o com o contrato minimizado efectivamente guardado.
+- **Commits:** `3d3e6595405432c903450b209c1602a5966386fa` (limite do parser), `99e939475715036f808b97dbfa2c462e35c8e81c` (teste), `da1a86551d1390158b43370d976238e415a622a6` (tipo da página).
+- **CI:** workflows dos commits `3d3e659` e `99e9394` estavam em execução; o workflow do ajuste de tipo ainda não estava visível na consulta. Aguardam-se os resultados finais.
+- **GS-M1:** estimativa 70%; a camada de identidade/RBAC e a persistência segura continuam por implementar.
+- **Deployment/base de dados:** sem deployment e sem alterações à base de dados.
