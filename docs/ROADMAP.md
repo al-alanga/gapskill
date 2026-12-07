@@ -177,3 +177,12 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **Commits:** `579e1be` (exportação do relatório); `7cd700c` (aviso de privacidade).
 - **Validação:** CI dos commits recentes deve ser consultado antes de declarar os gates completos. Nenhum deployment foi iniciado e não houve alteração à base de dados.
 - **Estado GS-M1:** continua aberto; autenticação, autorização de servidor, auditoria persistente, armazenamento privado e gestão de dados de conta ainda não estão concluídos.
+
+
+### Registo de intervenção — 2026-12-07 (redesenho integral da landing page)
+
+- **Alteração agrupada:** substituída a estrutura visual de `app/page.tsx` por uma landing page redesenhada: navegação responsiva com menu móvel, hero orientado ao valor do produto, painel ilustrativo explicitamente marcado como demonstração, resumo dos princípios, etapas, benefícios, FAQ e formulário de análise integrado.
+- **Preservação funcional:** mantidos o endpoint `/api/analyze`, a versão do aviso de privacidade, a validação de consentimento, os limites de texto/ficheiro, a minimização do relatório e o encaminhamento para `/resultado`. A leitura automática de links continua explicitamente indisponível.
+- **Integridade da comunicação:** a demonstração visual é identificada como ilustrativa; não afirma que dados de candidatos reais ou resultados medidos foram usados. O texto não promete contratação.
+- **Commit:** `06f3393` — `Redesign GapSkill landing page and preserve analysis flow`.
+- **Validação:** CI do novo commit deve concluir lint, TypeScript, testes e build antes de considerar a intervenção validada. Deployment não iniciado.
