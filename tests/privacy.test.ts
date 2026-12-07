@@ -123,3 +123,8 @@ test("parseLocalDisplayReport rejects oversized arrays and unbounded strings", (
     requirements: [{ skillId: "excel", mandatory: true, weight: 3, requiredLevel: 3 }],
   }).replace('"weight":3', '"weight":3000')), null);
 });
+
+test("parseLocalDisplayReport rejects serialized data above the configured length limit", () => {
+  const oversized = " ".repeat(1_000_001);
+  assert.equal(parseLocalDisplayReport(oversized), null);
+});
