@@ -11,7 +11,7 @@ type Gap = {
 };
 type Report = {
   title: string; compatibilityScore: number | null; analysisConfidence: "low" | "medium" | "high";
-  confidenceExplanation: string; requirements: { skillId: string; evidenceText: string; mandatory: boolean; weight: number; requiredLevel: number }[];
+  confidenceExplanation: string; requirements: { skillId: string; mandatory: boolean; weight: number; requiredLevel: number }[];
   gaps: Gap[]; matchedSkills: string[]; notEvidencedSkills: string[]; mandatoryGaps: number; disclaimer: string;
 };
 export default function ResultPage() {
