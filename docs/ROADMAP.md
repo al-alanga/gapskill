@@ -137,3 +137,11 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **GS-M1:** estimativa 66%; reforçada validação do armazenamento local. Continua em falta a identidade/autorização de servidor, auditoria persistente, armazenamento privado e operações de titular no servidor.
 - **CI:** workflows desta alteração devem ser confirmados após a execução; não assumir sucesso sem estado final.
 - **Deployment/base de dados:** não publicado no Vercel; nenhuma alteração à base de dados.
+
+
+### Correcção de CI — 2026-12-07 (narrowing do validador de relatório)
+
+- Os workflows de `bd583b9`, `5646616` e `c7b40c5` falharam no gate TypeScript: o compilador não estreitou automaticamente os arrays após `some(item === null)`.
+- Corrigido o retorno de `parseLocalDisplayReport` com type guards explícitos nos arrays reconstruídos; a validação de dados em runtime permanece inalterada.
+- **Commit:** `61ebe831cf15247ec153d8a1d0fa6814458c4d37`.
+- **Estado:** aguardar CI do commit de correcção; não declarar sucesso até os gates concluírem.
