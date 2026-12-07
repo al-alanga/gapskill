@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, CircleAlert, GraduationCap, Target, Trash2 } from "lucide-react";
-import { LOCAL_REPORT_STORAGE_KEY } from "@/lib/privacy";
+import { LOCAL_REPORT_STORAGE_KEY, parseLocalDisplayReport } from "@/lib/privacy";
 
 type Gap = {
   skillId: string; skillName: string; status: "matched" | "partial" | "not_evidenced";
@@ -21,7 +21,11 @@ export default function ResultPage() {
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(LOCAL_REPORT_STORAGE_KEY);
-      if (raw) setReport(JSON.parse(raw) as Report);
+      if (raw) {
+        const parsed = parseLocalDisplayReport(raw);
+        if (parsed) setReport(parsed as Report);
+        else sessionStorage.removeItem(LOCAL_REPORT_STORAGE_KEY);
+      }
     } catch { setReport(null); }
   }, []);
 
