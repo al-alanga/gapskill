@@ -167,3 +167,13 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **CI:** workflows dos commits `3d3e659` e `99e9394` estavam em execução; o workflow do ajuste de tipo ainda não estava visível na consulta. Aguardam-se os resultados finais.
 - **GS-M1:** estimativa 70%; a camada de identidade/RBAC e a persistência segura continuam por implementar.
 - **Deployment/base de dados:** sem deployment e sem alterações à base de dados.
+
+
+## Execução contínua — exportação local do relatório
+
+- **Data:** 2026-12-07.
+- **Implementação:** adicionada opção para exportar o relatório minimizado como ficheiro JSON local na página de resultados; a acção não envia o ficheiro para servidor.
+- **Privacidade:** actualizado o aviso para explicar que uma cópia exportada fica sob controlo da pessoa que a descarrega. A exportação é local e não substitui um mecanismo de exportação de conta ou de dados persistidos no servidor.
+- **Commits:** `579e1be` (exportação do relatório); `7cd700c` (aviso de privacidade).
+- **Validação:** CI dos commits recentes deve ser consultado antes de declarar os gates completos. Nenhum deployment foi iniciado e não houve alteração à base de dados.
+- **Estado GS-M1:** continua aberto; autenticação, autorização de servidor, auditoria persistente, armazenamento privado e gestão de dados de conta ainda não estão concluídos.
