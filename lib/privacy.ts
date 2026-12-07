@@ -51,6 +51,7 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+const MAX_SERIALIZED_REPORT_LENGTH = 1_000_000;
 const MAX_REPORT_ITEMS = 200;
 const MAX_LABEL_LENGTH = 500;
 const MAX_EXPLANATION_LENGTH = 3_000;
@@ -71,6 +72,7 @@ function isBoundedStringArray(value: unknown): value is string[] {
  * explicitly allowed display fields.
  */
 export function parseLocalDisplayReport(raw: string): LocalDisplayReport | null {
+  if (raw.length > MAX_SERIALIZED_REPORT_LENGTH) return null;
   let value: unknown;
   try {
     value = JSON.parse(raw);
