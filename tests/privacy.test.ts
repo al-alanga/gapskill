@@ -96,3 +96,30 @@ test("parseLocalDisplayReport rejects out-of-range scores and invalid gap levels
     requiredLevel: 8, candidateLevel: 3, weight: 1, mandatory: false, explanation: "x",
   }] })), null);
 });
+
+test("parseLocalDisplayReport rejects oversized arrays and unbounded strings", () => {
+  const base = {
+    title: "Analista",
+    compatibilityScore: 50,
+    analysisConfidence: "high",
+    confidenceExplanation: "Enough",
+    requirements: [],
+    gaps: [],
+    matchedSkills: [],
+    notEvidencedSkills: [],
+    mandatoryGaps: 0,
+    disclaimer: "Review manually",
+  };
+  assert.equal(parseLocalDisplayReport(JSON.stringify({
+    ...base,
+    matchedSkills: Array.from({ length: 201 }, () => "Excel"),
+  })), null);
+  assert.equal(parseLocalDisplayReport(JSON.stringify({
+    ...base,
+    title: "x".repeat(501),
+  })), null);
+  assert.equal(parseLocalDisplayReport(JSON.stringify({
+    ...base,
+    requirements: [{ skillId: "excel", mandatory: true, weight: 3, requiredLevel: 3 }],
+  }).replace('"weight":3', '"weight":3000')), null);
+});
