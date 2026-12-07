@@ -145,3 +145,14 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - Corrigido o retorno de `parseLocalDisplayReport` com type guards explícitos nos arrays reconstruídos; a validação de dados em runtime permanece inalterada.
 - **Commit:** `61ebe831cf15247ec153d8a1d0fa6814458c4d37`.
 - **Estado:** aguardar CI do commit de correcção; não declarar sucesso até os gates concluírem.
+
+
+### Registo de intervenção — 2026-12-07 (limites defensivos para relatório local)
+
+- **Alteração agrupada:** `parseLocalDisplayReport` limita o número de requisitos/lacunas/competências, comprimento de títulos e explicações, e intervalos de pesos, mantendo a reconstrução por lista de permissões. Isto reduz consumo excessivo de memória/renderização por dados corrompidos ou manipulados no `sessionStorage`.
+- **Testes:** adicionados casos para listas acima do limite e campos de texto demasiado longos.
+- **Commits:** `02e99fac7fcbea0170e4614af643c038047daa29` (limites no parser); `b0424b09742e74ba38e636ab2223d29a0366e72e` (testes).
+- **CI anterior:** a correcção TypeScript `61ebe83` passou Unit tests, TypeScript, ESLint e Production build: https://github.com/al-alanga/gapskill/actions/runs/47821395827. O registo documental da correcção também passou: https://github.com/al-alanga/gapskill/actions/runs/47821434423.
+- **CI deste bloco:** aguardar workflows de `02e99fa` e `b0424b0`; ainda não declarar o bloco verde.
+- **GS-M1:** estimativa de progresso 68%. Continua bloqueado por identidade/RBAC no servidor, auditoria e consentimento persistentes, armazenamento privado e gestão de dados do titular.
+- **Deployment/base de dados:** nenhum deployment intencional; nenhuma alteração à base de dados.
