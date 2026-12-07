@@ -51,6 +51,20 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+const MAX_REPORT_ITEMS = 200;
+const MAX_LABEL_LENGTH = 500;
+const MAX_EXPLANATION_LENGTH = 3_000;
+
+function isBoundedString(value: unknown, maxLength: number): value is string {
+  return typeof value === "string" && value.length <= maxLength;
+}
+
+function isBoundedStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) &&
+    value.length <= MAX_REPORT_ITEMS &&
+    value.every((item) => isBoundedString(item, MAX_LABEL_LENGTH));
+}
+
 /**
  * Parse and rebuild the local display report from browser storage.
  * Never trust stale or malformed sessionStorage data, and only return
@@ -64,34 +78,32 @@ export function parseLocalDisplayReport(raw: string): LocalDisplayReport | null 
     return null;
   }
   if (!isRecord(value)) return null;
-  if (typeof value.title !== "string" ||
+  if (!isBoundedString(value.title, MAX_LABEL_LENGTH) ||
       !(value.compatibilityScore === null || (isFiniteNumber(value.compatibilityScore) && value.compatibilityScore >= 0 && value.compatibilityScore <= 100)) ||
       !["low", "medium", "high"].includes(String(value.analysisConfidence)) ||
-      typeof value.confidenceExplanation !== "string" ||
-      !Array.isArray(value.requirements) ||
-      !Array.isArray(value.gaps) ||
-      !Array.isArray(value.matchedSkills) ||
-      !value.matchedSkills.every((item) => typeof item === "string") ||
-      !Array.isArray(value.notEvidencedSkills) ||
-      !value.notEvidencedSkills.every((item) => typeof item === "string") ||
+      !isBoundedString(value.confidenceExplanation, MAX_EXPLANATION_LENGTH) ||
+      !Array.isArray(value.requirements) || value.requirements.length > MAX_REPORT_ITEMS ||
+      !Array.isArray(value.gaps) || value.gaps.length > MAX_REPORT_ITEMS ||
+      !isBoundedStringArray(value.matchedSkills) ||
+      !isBoundedStringArray(value.notEvidencedSkills) ||
       !Number.isInteger(value.mandatoryGaps) || (value.mandatoryGaps as number) < 0 ||
-      typeof value.disclaimer !== "string") return null;
+      !isBoundedString(value.disclaimer, MAX_EXPLANATION_LENGTH)) return null;
 
   const requirements = value.requirements.map((item) => {
-    if (!isRecord(item) || typeof item.skillId !== "string" ||
-        typeof item.mandatory !== "boolean" || !isFiniteNumber(item.weight) ||
+    if (!isRecord(item) || !isBoundedString(item.skillId, MAX_LABEL_LENGTH) ||
+        typeof item.mandatory !== "boolean" || !isFiniteNumber(item.weight) || item.weight < 0 || item.weight > 100 ||
         !isFiniteNumber(item.requiredLevel) || item.requiredLevel < 1 || item.requiredLevel > 5) return null;
     return { skillId: item.skillId, mandatory: item.mandatory, weight: item.weight, requiredLevel: item.requiredLevel };
   });
   if (requirements.some((item) => item === null)) return null;
 
   const gaps = value.gaps.map((item) => {
-    if (!isRecord(item) || typeof item.skillId !== "string" || typeof item.skillName !== "string" ||
+    if (!isRecord(item) || !isBoundedString(item.skillId, MAX_LABEL_LENGTH) || !isBoundedString(item.skillName, MAX_LABEL_LENGTH) ||
         !["matched", "partial", "not_evidenced"].includes(String(item.status)) ||
         !isFiniteNumber(item.requiredLevel) || item.requiredLevel < 1 || item.requiredLevel > 5 ||
         !(item.candidateLevel === null || (isFiniteNumber(item.candidateLevel) && item.candidateLevel >= 1 && item.candidateLevel <= 5)) ||
-        !isFiniteNumber(item.weight) || typeof item.mandatory !== "boolean" ||
-        typeof item.explanation !== "string") return null;
+        !isFiniteNumber(item.weight) || item.weight < 0 || item.weight > 100 || typeof item.mandatory !== "boolean" ||
+        !isBoundedString(item.explanation, MAX_EXPLANATION_LENGTH)) return null;
     return {
       skillId: item.skillId, skillName: item.skillName,
       status: item.status as "matched" | "partial" | "not_evidenced",
