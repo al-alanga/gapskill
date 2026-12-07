@@ -127,3 +127,13 @@ Percentagens são estimativas de execução, não uma declaração de prontidão
 - **GS-M1:** estimativa 64%; esta intervenção melhora a minimização de dados no browser, mas não implementa identidade, RBAC, consentimento/auditoria persistente, armazenamento privado ou eliminação/exportação no servidor.
 - **CI:** workflows dos commits novos ainda por confirmar após a última consulta; não declarar o conjunto validado sem resultados finais.
 - **Deployment/base de dados:** sem deployment e sem alterações à base de dados.
+
+
+### Registo de intervenção — 2026-12-07 (validar relatório ao ler do browser)
+
+- **Alteração agrupada:** criada `parseLocalDisplayReport` para validar o JSON recuperado do `sessionStorage`, verificar tipos e limites de score/níveis, e reconstruir o objecto usando apenas campos permitidos. A página `/resultado` deixou de confiar directamente em `JSON.parse`; registos inválidos são descartados em vez de renderizados.
+- **Testes adicionados:** JSON malformado, estrutura inesperada, campos extra/sensíveis, score fora do intervalo e níveis inválidos.
+- **Commits:** `bd583b9ee31e381c1cc70df23b1b6385868da0f3` (validador), `5646616bff504d7c02ee41bb03536c551f44153f` (integração na página), `c7b40c53c9a06cdbfc12b0bddbd0e5b148e52ab0` (testes).
+- **GS-M1:** estimativa 66%; reforçada validação do armazenamento local. Continua em falta a identidade/autorização de servidor, auditoria persistente, armazenamento privado e operações de titular no servidor.
+- **CI:** workflows desta alteração devem ser confirmados após a execução; não assumir sucesso sem estado final.
+- **Deployment/base de dados:** não publicado no Vercel; nenhuma alteração à base de dados.
